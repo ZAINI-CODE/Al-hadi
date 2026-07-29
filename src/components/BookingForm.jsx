@@ -1,0 +1,203 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FiSave, FiX, FiAlertCircle } from 'react-icons/fi';
+import { useData } from '../context/DataContext';
+import { TIME_SLOTS, EVENT_TYPES } from '../services/constants';
+import { formatMoney } from '../utils/format';
+
+const emptyForm = {
+  customerName: '',
+  phone: '',
+  date: '',
+  slot: '',
+  eventType: '',
+  guests: '',
+  total: '',
+  advance: '',
+  notes: ''
+};
+
+export default function BookingForm({ existingBooking }) {
+  const { addOrUpdateBooking, checkConflict, pushToast } = useData();
+  const navigate = useNavigate();
+  const isEditing = !!existingBooking;
+
+  const [form, setForm] = useState(emptyForm);
+  const [conflictError, setConflictError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (existingBooking) {
+      setForm({
+        customerName: existingBooking.customerName || '',
+        phone: existingBooking.phone || '',
+        date: existingBooking.date || '',
+        slot: existingBooking.slot || '',
+        eventType: existingBooking.eventType || '',
+        guests: existingBooking.guests ?? '',
+        total: existingBooking.total ?? '',
+        advance: existingBooking.advance ?? '',
+        notes: existingBooking.notes || ''
+      });
+    }
+  }, [existingBooking]);
+
+  const update = (field) => (e) => {
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [field]: value }));
+    if (['date', 'slot'].includes(field)) setConflictError('');
+  };
+
+  const remaining = Math.max((Number(form.total) || 0) - (Number(form.advance) || 0), 0);
+
+  const clientSideValidate = () => {
+    if (!form.customerName.trim() || !form.phone.trim() || !form.date || !form.slot || !form.guests || !form.total) {
+      pushToast('Please fill in all required fields.', 'error');
+      return false;
+    }
+    // Instant local feedback — the server re-checks this authoritatively.
+    const conflict = checkConflict({ date: form.date, slot: form.slot, excludeId: existingBooking?.id });
+    if (conflict) {
+      setConflictError('Al Hadi Farmhouse is already booked for this date and time slot.');
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!clientSideValidate()) return;
+    setSaving(true);
+    const payload = {
+      ...(isEditing ? { id: existingBooking.id } : {}),
+      customerName: form.customerName.trim(),
+      phone: form.phone.trim(),
+      date: form.date,
+      slot: form.slot,
+      eventType: form.eventType,
+      guests: Number(form.guests) || 0,
+      total: Number(form.total) || 0,
+      advance: Number(form.advance) || 0,
+      notes: form.notes.trim()
+    };
+    try {
+      const saved = await addOrUpdateBooking(payload, { isEditing });
+      pushToast(isEditing ? 'Booking updated.' : 'Booking saved.');
+      navigate(`/admin/bookings/${saved.id}`);
+    } catch (err) {
+      if (err.status === 409) {
+        setConflictError(err.message);
+      } else {
+        pushToast(err.message || 'Could not save booking.', 'error');
+      }
+    }
+    setSaving(false);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
+      {conflictError && (
+        <div className="flex items-center gap-2 bg-red-950/60 border border-red-800 text-red-300 text-sm rounded-xl px-4 py-3 mb-5">
+          <FiAlertCircle size={16} className="shrink-0" />
+          {conflictError}
+        </div>
+      )}
+
+      <SectionLabel>Booking Details</SectionLabel>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <Field label="Customer Name" required>
+          <input value={form.customerName} onChange={update('customerName')} placeholder="e.g. Ahmed Raza" className={inputClass} required />
+        </Field>
+        <Field label="Phone Number" required>
+          <input value={form.phone} onChange={update('phone')} placeholder="03xx-xxxxxxx" className={inputClass} required />
+        </Field>
+        <Field label="Booking Date" required>
+          <input type="date" value={form.date} onChange={update('date')} className={inputClass} required />
+        </Field>
+        <Field label="Time Slot" required>
+          <select value={form.slot} onChange={update('slot')} className={inputClass} required>
+            <option value="">Select time slot</option>
+            {Object.keys(TIME_SLOTS).map((key) => (
+              <option key={key} value={key}>{TIME_SLOTS[key].label}</option>
+            ))}
+          </select>
+          {form.slot && (
+            <div className="text-[11px] text-emerald-400 mt-1.5">{TIME_SLOTS[form.slot].timing}</div>
+          )}
+        </Field>
+        <Field label="Event Type">
+          <select value={form.eventType} onChange={update('eventType')} className={inputClass}>
+            <option value="">Select event type (optional)</option>
+            {EVENT_TYPES.map((type) => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Number of Guests" required>
+          <input type="number" min="1" value={form.guests} onChange={update('guests')} placeholder="e.g. 25" className={inputClass} required />
+        </Field>
+      </div>
+
+      <SectionLabel>Payment</SectionLabel>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <Field label="Total Amount (PKR)" required>
+          <input type="number" min="0" value={form.total} onChange={update('total')} placeholder="e.g. 80000" className={inputClass} required />
+        </Field>
+        <Field label="Advance Paid (PKR)">
+          <input type="number" min="0" value={form.advance} onChange={update('advance')} placeholder="e.g. 30000" className={inputClass} />
+        </Field>
+        <Field label="Remaining Payment">
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2.5 text-emerald-400 font-semibold text-sm">
+            {formatMoney(remaining)}
+          </div>
+        </Field>
+      </div>
+
+      <SectionLabel>Notes</SectionLabel>
+      <div className="mb-6">
+        <textarea
+          value={form.notes}
+          onChange={update('notes')}
+          placeholder="Optional — special requests, arrival instructions, etc."
+          rows={3}
+          className={inputClass}
+        />
+      </div>
+
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-surface-border">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:text-white"
+        >
+          <FiX size={15} /> Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold"
+        >
+          <FiSave size={15} /> {saving ? 'Saving…' : isEditing ? 'Update Booking' : 'Save Booking'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+const inputClass =
+  'w-full bg-surface border border-surface-border rounded-lg px-3 py-2.5 text-sm text-gray-100 placeholder:text-gray-500 outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 transition-colors';
+
+function Field({ label, required, children }) {
+  return (
+    <div>
+      <label className="text-xs font-medium text-gray-300 mb-1.5 flex items-center gap-1">
+        {label} {required && <span className="text-red-400">*</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function SectionLabel({ children }) {
+  return <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-3 pb-2 border-b border-surface-border">{children}</div>;
+}

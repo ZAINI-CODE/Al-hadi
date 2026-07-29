@@ -1,0 +1,168 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import * as api from '../services/api';
+import { DEFAULT_SETTINGS } from '../services/constants';
+
+const DataContext = createContext(null);
+
+export function DataProvider({ children }) {
+  const [bookings, setBookings] = useState([]);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [toasts, setToasts] = useState([]);
+
+  // Auth: null while we haven't checked yet, then true/false.
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [bookingsLoaded, setBookingsLoaded] = useState(false);
+
+  const pushToast = useCallback((message, type = 'success') => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((t) => t.filter((toast) => toast.id !== id));
+    }, 3200);
+  }, []);
+
+  // Settings are public — load them for everyone (public site needs them too).
+  // `settings` must never become null/undefined — every page (public and
+  // admin) reads settings.whatsapp/settings.gallery/etc. without optional
+  // chaining, trusting DataContext to always hand back a real object.
+  const refreshSettings = useCallback(async () => {
+    try {
+      const s = await api.fetchSettings();
+      if (s && typeof s === 'object') {
+        setSettings(s);
+        return s;
+      }
+      console.warn('Settings response was not an object — keeping previous settings.', s);
+      return null;
+    } catch (err) {
+      console.error('Failed to load settings:', err.message);
+      return null;
+    }
+  }, []);
+
+  const refreshBookings = useCallback(async () => {
+    try {
+      const b = await api.fetchBookings();
+      setBookings(Array.isArray(b) ? b : []);
+      setBookingsLoaded(true);
+      return b;
+    } catch (err) {
+      if (err.status !== 401) console.error('Failed to load bookings', err);
+      setBookingsLoaded(true);
+      return [];
+    }
+  }, []);
+
+  const checkAuth = useCallback(async () => {
+    try {
+      const { authenticated } = await api.me();
+      setIsAuthenticated(authenticated);
+      setAuthChecked(true);
+      if (authenticated) refreshBookings();
+      return authenticated;
+    } catch {
+      setIsAuthenticated(false);
+      setAuthChecked(true);
+      return false;
+    }
+  }, [refreshBookings]);
+
+  useEffect(() => {
+    refreshSettings();
+    checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const login = useCallback(
+    async (password) => {
+      await api.login(password);
+      setIsAuthenticated(true);
+      await refreshBookings();
+    },
+    [refreshBookings]
+  );
+
+  const logout = useCallback(async () => {
+    await api.logout();
+    setIsAuthenticated(false);
+    setBookings([]);
+  }, []);
+
+  const addOrUpdateBooking = useCallback(
+    async (payload, { isEditing } = {}) => {
+      const saved = isEditing ? await api.updateBooking(payload) : await api.createBooking(payload);
+      await refreshBookings();
+      return saved;
+    },
+    [refreshBookings]
+  );
+
+  const removeBooking = useCallback(
+    async (id) => {
+      await api.deleteBooking(id);
+      await refreshBookings();
+    },
+    [refreshBookings]
+  );
+
+  const importBookings = useCallback(
+    async (newBookings) => {
+      await api.restoreBackup(newBookings);
+      await refreshBookings();
+    },
+    [refreshBookings]
+  );
+
+  const clearAll = useCallback(async () => {
+    await api.clearAllBookings();
+    await refreshBookings();
+  }, [refreshBookings]);
+
+  const updateSettings = useCallback(
+    async (next) => {
+      const saved = await api.saveSettings(next);
+      setSettings(saved);
+      return saved;
+    },
+    []
+  );
+
+  // Duplicate check now runs against whatever bookings are currently loaded
+  // in admin state (kept fresh by refreshBookings after every mutation) —
+  // the server re-checks this authoritatively on save regardless, this is
+  // just for instant UI feedback before the request round-trips.
+  const checkConflict = useCallback(
+    ({ date, slot, excludeId }) => bookings.find((b) => b.id !== excludeId && b.date === date && b.slot === slot),
+    [bookings]
+  );
+
+  const value = {
+    bookings,
+    settings,
+    toasts,
+    pushToast,
+    isAuthenticated,
+    authChecked,
+    bookingsLoaded,
+    login,
+    logout,
+    checkAuth,
+    refreshBookings,
+    refreshSettings,
+    addOrUpdateBooking,
+    removeBooking,
+    importBookings,
+    clearAll,
+    updateSettings,
+    checkConflict
+  };
+
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+export function useData() {
+  const ctx = useContext(DataContext);
+  if (!ctx) throw new Error('useData must be used within a DataProvider');
+  return ctx;
+}
