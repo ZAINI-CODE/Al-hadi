@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { DataProvider } from './context/DataContext';
+import { Analytics } from '@vercel/analytics/react';
 
 // Layouts
 import PublicLayout from './layouts/PublicLayout';
@@ -61,6 +62,7 @@ export default function App() {
           {/* ---------- 404 ---------- */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <Analytics />
       </BrowserRouter>
     </DataProvider>
   );
