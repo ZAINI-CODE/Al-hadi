@@ -6,7 +6,7 @@
 export const TIME_SLOTS = {
   Morning: { label: 'Morning', timing: '10:00 AM - 4:00 PM' },
   Evening: { label: 'Evening', timing: '5:00 PM - 11:00 PM' },
-  Night: { label: 'Night', timing: '1:00 AM - 6:00 AM' }
+  Night: { label: 'Night', timing: '11:45 PM - 6:00 AM' }
 };
 
 export function generateBookingId(existingBookings) {
