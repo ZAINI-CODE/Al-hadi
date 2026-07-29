@@ -1,10 +1,10 @@
 # AL HADI FARMHOUSE — Booking Website & Admin
 
-A public website for Al Hadi Farmhouse — photo gallery, facilities, location, and a **live availability checker** anyone can use — paired with a password-protected admin area for managing bookings. Built with React, Vite, and Tailwind CSS on the frontend, with small Vercel Serverless Functions and Vercel KV (a hosted key-value database) on the backend.
+A public website for Al Hadi Farmhouse — photo gallery, facilities, location, and a **live availability checker** anyone can use — paired with a password-protected admin area for managing bookings. Built with React, Vite, and Tailwind CSS on the frontend, with small Vercel Serverless Functions and a Redis database (via Vercel's Marketplace/Upstash) on the backend.
 
 ## Why this isn't LocalStorage-only anymore
 
-The previous version of this app kept all data in the browser's LocalStorage, which only that one browser can see. That's fine for an admin-only tool, but it can't power a *public* "is this date free?" checker — every visitor's browser has its own separate, empty LocalStorage. So bookings now live in a small shared database (Vercel KV), reachable through a few serverless API routes:
+The previous version of this app kept all data in the browser's LocalStorage, which only that one browser can see. That's fine for an admin-only tool, but it can't power a *public* "is this date free?" checker — every visitor's browser has its own separate, empty LocalStorage. So bookings now live in a small shared Redis database, reachable through a few serverless API routes:
 
 - **Public** visitors can only ever see `/api/availability` and `/api/settings` (GET) — which date+slot combinations are booked, plus business info like the logo, facilities, and gallery. **Never** names, phone numbers, or payment amounts.
 - **Admin** routes (`/api/bookings`, `/api/backup`, and writing to `/api/settings`) require a valid login session and return/accept full booking detail.
@@ -33,7 +33,7 @@ The previous version of this app kept all data in the browser's LocalStorage, wh
 - React 18 + Vite, Tailwind CSS, React Router v6, Framer Motion, React Icons
 - html2pdf.js (PDF export, dynamically imported)
 - **Vercel Serverless Functions** (`/api`) — plain Node, no Express, no separate backend process
-- **Vercel KV** — the database (Redis-compatible, via `@vercel/kv`)
+- **Redis database** — via Vercel's Marketplace (Upstash), using `@upstash/redis`
 - Cookie-based admin session (HMAC-signed, no third-party auth service)
 
 ## Project Structure
@@ -74,14 +74,18 @@ Set these in your Vercel project (**Settings → Environment Variables**) — ne
 |---|---|
 | `ADMIN_PASSWORD` | The password for `/admin/login`. Pick something strong — this protects customer names, phone numbers, and payment amounts. |
 | `ADMIN_SESSION_SECRET` | A long random string used to sign the login session cookie. Generate one with `openssl rand -hex 32` (or any long random string) — it doesn't need to be memorable, just secret. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN` | Injected **automatically** when you attach a KV database to the project (see below) — you don't set these by hand. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Injected **automatically** when you connect a Redis database to the project (see below) — you don't set these by hand. |
 
-## One-Time Setup: Vercel KV
+## One-Time Setup: Database (Redis via Vercel Marketplace)
+
+Vercel's standalone "KV" product has been folded into its Marketplace, provisioned through Upstash — same underlying Redis database, just a different button.
 
 1. In your Vercel project, go to the **Storage** tab.
-2. Click **Create Database → KV** (Vercel's own Redis-compatible store — the free tier is more than enough for a single farmhouse's bookings).
-3. Once created, click **Connect Project** and select this project. Vercel automatically adds the `KV_REST_API_*` environment variables for you.
-4. Redeploy (or it'll pick them up on the next deploy).
+2. Click **Upstash** ("Serverless DB (Redis, Vector, Queue, Search)").
+3. Choose **let Vercel manage it** (simplest — no separate Upstash account needed), then pick **Redis** as the product.
+4. Name the database, pick a region, create it.
+5. When asked which project to connect it to, select this project. Check all three environments (Production, Preview, Development). **Leave "Custom Prefix" blank** — the code expects the default `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` names exactly.
+6. Redeploy (Deployments tab → ⋯ on the latest deployment → Redeploy) so the new environment variables take effect.
 
 ## Local Development
 
@@ -112,7 +116,7 @@ Outputs a static frontend to `dist/`. The `/api` functions aren't part of this b
 2. In Vercel: **Add New → Project → Import** your repository.
 3. Framework should auto-detect as **Vite**. Build command `npm run build`, output directory `dist` (already set in `vercel.json`).
 4. Add the environment variables above (`ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`) before or after the first deploy.
-5. Attach a KV database as described above.
+5. Attach a Redis database as described above.
 6. Deploy. The site is now live at your Vercel URL, always on — the public pages and availability checker work for any visitor, and `/admin` is behind your password.
 
 `vercel.json` rewrites all non-`/api` routes to `index.html` (so React Router handles client-side navigation) while leaving `/api/*` alone so the serverless functions actually run.
@@ -141,5 +145,3 @@ There's a single shared password (`ADMIN_PASSWORD`), not individual staff accoun
 **Desktop (Chrome/Edge):** Click the install icon in the address bar.
 
 Installing opens straight to the admin dashboard (after login) — the public site doesn't need installing, it's just a normal website.
-#   A l - h a d i  
- 
