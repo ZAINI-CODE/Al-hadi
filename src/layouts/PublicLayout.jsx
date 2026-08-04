@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, useOutlet, useLocation, Link } from 'react-router-dom';
 import { FiMenu, FiX, FiPhone, FiMapPin } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useData } from '../context/DataContext';
 import Logo from '../components/Logo';
 
@@ -9,6 +10,7 @@ const navLinks = [
   { to: '/', label: 'Home', end: true },
   { to: '/gallery', label: 'Gallery' },
   { to: '/facilities', label: 'Facilities' },
+  { to: '/pricing', label: 'Pricing' },
   { to: '/location', label: 'Location' },
   { to: '/availability', label: 'Check Availability' }
 ];
@@ -17,6 +19,8 @@ export default function PublicLayout() {
   const { settings } = useData();
   const [menuOpen, setMenuOpen] = useState(false);
   const waNumber = (settings.whatsapp || '').replace(/[^0-9]/g, '');
+  const outlet = useOutlet();
+  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-white text-stone-800 flex flex-col">
@@ -110,7 +114,17 @@ export default function PublicLayout() {
       )}
 
       <main className="flex-1">
-        <Outlet />
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            {outlet}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <footer className="bg-stone-900 text-stone-300">

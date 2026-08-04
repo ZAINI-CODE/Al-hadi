@@ -2,14 +2,18 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiSave, FiX, FiAlertCircle } from 'react-icons/fi';
 import { useData } from '../context/DataContext';
-import { TIME_SLOTS, EVENT_TYPES } from '../services/constants';
-import { formatMoney } from '../utils/format';
+import { TIME_SLOTS, EVENT_TYPES, CUSTOM_SLOT_KEY } from '../services/constants';
+import { formatMoney, todayStr } from '../utils/format';
+import PremiumDatePicker from './PremiumDatePicker';
 
 const emptyForm = {
   customerName: '',
   phone: '',
+  address: '',
   date: '',
   slot: '',
+  customStart: '',
+  customEnd: '',
   eventType: '',
   guests: '',
   total: '',
@@ -31,8 +35,11 @@ export default function BookingForm({ existingBooking }) {
       setForm({
         customerName: existingBooking.customerName || '',
         phone: existingBooking.phone || '',
+        address: existingBooking.address || '',
         date: existingBooking.date || '',
         slot: existingBooking.slot || '',
+        customStart: existingBooking.customStart || '',
+        customEnd: existingBooking.customEnd || '',
         eventType: existingBooking.eventType || '',
         guests: existingBooking.guests ?? '',
         total: existingBooking.total ?? '',
@@ -48,11 +55,21 @@ export default function BookingForm({ existingBooking }) {
     if (['date', 'slot'].includes(field)) setConflictError('');
   };
 
+  const setDate = (dateStr) => {
+    setForm((f) => ({ ...f, date: dateStr }));
+    setConflictError('');
+  };
+
+  const isCustomSlot = form.slot === CUSTOM_SLOT_KEY;
   const remaining = Math.max((Number(form.total) || 0) - (Number(form.advance) || 0), 0);
 
   const clientSideValidate = () => {
     if (!form.customerName.trim() || !form.phone.trim() || !form.date || !form.slot || !form.guests || !form.total) {
       pushToast('Please fill in all required fields.', 'error');
+      return false;
+    }
+    if (isCustomSlot && (!form.customStart || !form.customEnd)) {
+      pushToast('Custom time slot needs both a start and end time.', 'error');
       return false;
     }
     // Instant local feedback — the server re-checks this authoritatively.
@@ -72,8 +89,11 @@ export default function BookingForm({ existingBooking }) {
       ...(isEditing ? { id: existingBooking.id } : {}),
       customerName: form.customerName.trim(),
       phone: form.phone.trim(),
+      address: form.address.trim(),
       date: form.date,
       slot: form.slot,
+      customStart: isCustomSlot ? form.customStart : '',
+      customEnd: isCustomSlot ? form.customEnd : '',
       eventType: form.eventType,
       guests: Number(form.guests) || 0,
       total: Number(form.total) || 0,
@@ -82,7 +102,7 @@ export default function BookingForm({ existingBooking }) {
     };
     try {
       const saved = await addOrUpdateBooking(payload, { isEditing });
-      pushToast(isEditing ? 'Booking updated.' : 'Booking saved.');
+      pushToast(isEditing ? 'Booking updated successfully.' : 'Booking saved successfully.');
       navigate(`/admin/bookings/${saved.id}`);
     } catch (err) {
       if (err.status === 409) {
@@ -103,7 +123,7 @@ export default function BookingForm({ existingBooking }) {
         </div>
       )}
 
-      <SectionLabel>Booking Details</SectionLabel>
+      <SectionLabel>Guest Details</SectionLabel>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <Field label="Customer Name" required>
           <input value={form.customerName} onChange={update('customerName')} placeholder="e.g. Ahmed Raza" className={inputClass} required />
@@ -111,8 +131,17 @@ export default function BookingForm({ existingBooking }) {
         <Field label="Phone Number" required>
           <input value={form.phone} onChange={update('phone')} placeholder="03xx-xxxxxxx" className={inputClass} required />
         </Field>
+        <div className="sm:col-span-2">
+          <Field label="Address">
+            <input value={form.address} onChange={update('address')} placeholder="Customer's address (optional)" className={inputClass} />
+          </Field>
+        </div>
+      </div>
+
+      <SectionLabel>Booking Details</SectionLabel>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <Field label="Booking Date" required>
-          <input type="date" value={form.date} onChange={update('date')} className={inputClass} required />
+          <PremiumDatePicker value={form.date} onChange={setDate} theme="dark" minDate={todayStr()} placeholder="Select booking date" />
         </Field>
         <Field label="Time Slot" required>
           <select value={form.slot} onChange={update('slot')} className={inputClass} required>
@@ -120,11 +149,24 @@ export default function BookingForm({ existingBooking }) {
             {Object.keys(TIME_SLOTS).map((key) => (
               <option key={key} value={key}>{TIME_SLOTS[key].label}</option>
             ))}
+            <option value={CUSTOM_SLOT_KEY}>Custom timing</option>
           </select>
-          {form.slot && (
+          {form.slot && !isCustomSlot && (
             <div className="text-[11px] text-emerald-400 mt-1.5">{TIME_SLOTS[form.slot].timing}</div>
           )}
         </Field>
+
+        {isCustomSlot && (
+          <>
+            <Field label="Custom Start Time" required>
+              <input type="time" value={form.customStart} onChange={update('customStart')} className={inputClass} required />
+            </Field>
+            <Field label="Custom End Time" required>
+              <input type="time" value={form.customEnd} onChange={update('customEnd')} className={inputClass} required />
+            </Field>
+          </>
+        )}
+
         <Field label="Event Type">
           <select value={form.eventType} onChange={update('eventType')} className={inputClass}>
             <option value="">Select event type (optional)</option>

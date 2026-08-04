@@ -1,21 +1,29 @@
 import { useRef, useState, useEffect } from 'react';
-import { FiSave, FiUpload, FiTrash2, FiPlus, FiX, FiImage } from 'react-icons/fi';
+import { FiSave, FiUpload, FiTrash2, FiPlus, FiX, FiImage, FiVideo, FiDollarSign } from 'react-icons/fi';
 import { useData } from '../context/DataContext';
 import Logo from '../components/Logo';
 import { resizeImageFile } from '../utils/image';
 
+const MAX_VIDEO_MB = 15;
+const MAX_VIDEOS = 4;
+
 export default function Settings() {
   const { settings, updateSettings, pushToast } = useData();
   const fileRef = useRef(null);
+  const heroFileRef = useRef(null);
   const galleryFileRef = useRef(null);
+  const videoFileRef = useRef(null);
   const [form, setForm] = useState(settings);
   const [saving, setSaving] = useState(false);
   const [newFacility, setNewFacility] = useState('');
   const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   useEffect(() => setForm(settings), [settings]);
 
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const updatePricing = (field) => (e) => setForm((f) => ({ ...f, pricing: { ...(f.pricing || {}), [field]: e.target.value } }));
 
   const handleLogoFile = async (e) => {
     const file = e.target.files[0];
@@ -28,8 +36,23 @@ export default function Settings() {
     }
     e.target.value = '';
   };
-
   const removeLogo = () => setForm((f) => ({ ...f, logo: '' }));
+
+  // ---- Hero / homepage banner photo ----
+  const handleHeroFile = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setUploadingHero(true);
+    try {
+      const dataUrl = await resizeImageFile(file, { maxWidth: 1600, maxHeight: 1200, quality: 0.85 });
+      setForm((f) => ({ ...f, heroImage: dataUrl }));
+    } catch (err) {
+      pushToast(err.message || 'Could not process that image.', 'error');
+    }
+    setUploadingHero(false);
+    e.target.value = '';
+  };
+  const removeHero = () => setForm((f) => ({ ...f, heroImage: '' }));
 
   // ---- Facilities ----
   const addFacility = () => {
@@ -46,7 +69,7 @@ export default function Settings() {
     setForm((f) => ({ ...f, facilities: (f.facilities || []).filter((x) => x !== value) }));
   };
 
-  // ---- Gallery ----
+  // ---- Gallery photos ----
   const handleGalleryFiles = async (e) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -71,10 +94,43 @@ export default function Settings() {
     setUploadingGallery(false);
     e.target.value = '';
   };
-
   const removeGalleryPhoto = (id) => setForm((f) => ({ ...f, gallery: (f.gallery || []).filter((p) => p.id !== id) }));
   const updateCaption = (id, caption) =>
     setForm((f) => ({ ...f, gallery: (f.gallery || []).map((p) => (p.id === id ? { ...p, caption } : p)) }));
+
+  // ---- Gallery videos ----
+  const handleVideoFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const currentCount = (form.galleryVideos || []).length;
+    if (currentCount >= MAX_VIDEOS) {
+      pushToast(`Keep videos to ${MAX_VIDEOS} or fewer for now — they take up a lot of storage.`, 'error');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+      pushToast(`That video is too large — please keep clips under ${MAX_VIDEO_MB}MB.`, 'error');
+      e.target.value = '';
+      return;
+    }
+    setUploadingVideo(true);
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const newVideo = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, src: evt.target.result, caption: '' };
+      setForm((f) => ({ ...f, galleryVideos: [...(f.galleryVideos || []), newVideo] }));
+      setUploadingVideo(false);
+      pushToast('Video added.');
+    };
+    reader.onerror = () => {
+      setUploadingVideo(false);
+      pushToast('Could not read that video file.', 'error');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+  const removeVideo = (id) => setForm((f) => ({ ...f, galleryVideos: (f.galleryVideos || []).filter((v) => v.id !== id) }));
+  const updateVideoCaption = (id, caption) =>
+    setForm((f) => ({ ...f, galleryVideos: (f.galleryVideos || []).map((v) => (v.id === id ? { ...v, caption } : v)) }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -135,6 +191,37 @@ export default function Settings() {
         </div>
 
         <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
+          <SectionLabel>Homepage Main Photo</SectionLabel>
+          <p className="text-xs text-gray-500 mb-4">
+            The large photo shown next to your name on the homepage. This is separate from the Gallery below.
+          </p>
+          {form.heroImage ? (
+            <div className="relative rounded-xl overflow-hidden border border-surface-border mb-4 max-w-md">
+              <img src={form.heroImage} alt="Homepage banner" className="w-full h-48 object-cover" />
+              <button
+                type="button"
+                onClick={removeHero}
+                className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-red-600"
+                title="Remove photo"
+              >
+                <FiX size={14} />
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-gray-500 mb-4">No main photo set yet — a placeholder shows on the homepage until you upload one.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => heroFileRef.current?.click()}
+            disabled={uploadingHero}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-surface-border text-sm text-gray-200 hover:border-emerald-500/30 disabled:opacity-50"
+          >
+            <FiImage size={15} /> {uploadingHero ? 'Processing…' : form.heroImage ? 'Replace main photo' : 'Upload main photo'}
+          </button>
+          <input ref={heroFileRef} type="file" accept="image/*" className="hidden" onChange={handleHeroFile} />
+        </div>
+
+        <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
           <SectionLabel>Contact</SectionLabel>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Field label="Business Phone">
@@ -149,6 +236,34 @@ export default function Settings() {
                 <input value={form.address} onChange={update('address')} placeholder="e.g. Bedian Road, Lahore" className={inputClass} />
               </Field>
             </div>
+          </div>
+        </div>
+
+        <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
+          <SectionLabel>Pricing</SectionLabel>
+          <p className="text-xs text-gray-500 mb-4">Shown on the public Pricing page. Leave a field blank to hide that rate.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Field label="Morning Rate (PKR)">
+              <div className="relative">
+                <FiDollarSign size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                <input type="number" min="0" value={form.pricing?.morning || ''} onChange={updatePricing('morning')} placeholder="e.g. 40000" className={`${inputClass} pl-8`} />
+              </div>
+              <span className="text-[11px] text-gray-500 mt-1 block">Applies any day of the week</span>
+            </Field>
+            <Field label="Weekday Rate (PKR)">
+              <div className="relative">
+                <FiDollarSign size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                <input type="number" min="0" value={form.pricing?.weekday || ''} onChange={updatePricing('weekday')} placeholder="e.g. 60000" className={`${inputClass} pl-8`} />
+              </div>
+              <span className="text-[11px] text-gray-500 mt-1 block">Evening / Night, Monday–Friday</span>
+            </Field>
+            <Field label="Weekend Rate (PKR)">
+              <div className="relative">
+                <FiDollarSign size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                <input type="number" min="0" value={form.pricing?.weekend || ''} onChange={updatePricing('weekend')} placeholder="e.g. 80000" className={`${inputClass} pl-8`} />
+              </div>
+              <span className="text-[11px] text-gray-500 mt-1 block">Evening / Night, Saturday–Sunday</span>
+            </Field>
           </div>
         </div>
 
@@ -197,7 +312,7 @@ export default function Settings() {
         </div>
 
         <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
-          <SectionLabel>Gallery</SectionLabel>
+          <SectionLabel>Gallery Photos</SectionLabel>
           <p className="text-xs text-gray-500 mb-4">
             Shown on the public Gallery page and homepage. Photos are resized automatically on upload.
           </p>
@@ -236,6 +351,51 @@ export default function Settings() {
             </div>
           ) : (
             <p className="text-xs text-gray-500">No photos yet — upload some to bring the public site to life.</p>
+          )}
+        </div>
+
+        <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
+          <SectionLabel>Gallery Videos</SectionLabel>
+          <p className="text-xs text-gray-500 mb-4">
+            Short clips only — keep each under {MAX_VIDEO_MB}MB, up to {MAX_VIDEOS} videos. Videos take up a lot of
+            storage compared to photos, so bigger walkthrough videos are best hosted on YouTube/Instagram and linked
+            instead.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => videoFileRef.current?.click()}
+            disabled={uploadingVideo || (form.galleryVideos || []).length >= MAX_VIDEOS}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-surface-border text-sm text-gray-200 hover:border-emerald-500/30 disabled:opacity-50 mb-4"
+          >
+            <FiVideo size={15} /> {uploadingVideo ? 'Processing…' : 'Upload video'}
+          </button>
+          <input ref={videoFileRef} type="file" accept="video/*" className="hidden" onChange={handleVideoFile} />
+
+          {(form.galleryVideos || []).length ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {form.galleryVideos.map((video) => (
+                <div key={video.id} className="relative rounded-xl overflow-hidden border border-surface-border bg-surface">
+                  <video src={video.src} className="w-full h-32 object-cover" controls />
+                  <button
+                    type="button"
+                    onClick={() => removeVideo(video.id)}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-red-600"
+                    title="Remove video"
+                  >
+                    <FiX size={13} />
+                  </button>
+                  <input
+                    value={video.caption}
+                    onChange={(e) => updateVideoCaption(video.id, e.target.value)}
+                    placeholder="Caption (optional)"
+                    className="w-full bg-surface-card text-[11px] text-gray-300 placeholder:text-gray-600 px-2 py-1.5 outline-none border-t border-surface-border"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-gray-500">No videos yet.</p>
           )}
         </div>
 

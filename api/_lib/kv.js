@@ -24,6 +24,7 @@ const KEYS = {
 export const DEFAULT_SETTINGS = {
   businessName: 'AL HADI FARMHOUSE',
   logo: '',
+  heroImage: '',
   phone: '',
   whatsapp: '',
   address: '',
@@ -41,7 +42,9 @@ export const DEFAULT_SETTINGS = {
     'Washrooms'
   ],
   gallery: [], // array of { id, src (data URL), caption }
-  heroTagline: 'A premium event venue & swimming pool for your celebrations.'
+  galleryVideos: [], // array of { id, src (data URL), caption }
+  heroTagline: 'A premium event venue & swimming pool for your celebrations.',
+  pricing: { morning: '', weekday: '', weekend: '' }
 };
 
 export async function getBookings() {

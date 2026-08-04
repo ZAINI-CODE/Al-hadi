@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { FiPrinter, FiDownload, FiShare2, FiEdit2, FiArrowLeft, FiTrash2 } from 'react-icons/fi';
+import { FiPrinter, FiDownload, FiShare2, FiEdit2, FiArrowLeft, FiTrash2, FiLoader } from 'react-icons/fi';
 import { useData } from '../context/DataContext';
 import SlipView from '../components/SlipView';
 import EmptyState from '../components/EmptyState';
@@ -9,13 +9,40 @@ import ConfirmDialog from '../components/ConfirmDialog';
 export default function BookingDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { bookings, settings, removeBooking, pushToast } = useData();
+  const { bookings, settings, removeBooking, refreshBookings, pushToast } = useData();
   const booking = bookings.find((b) => b.id === id);
   const slipRef = useRef(null);
   const [busy, setBusy] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // Right after creating a booking we navigate straight here. If this page's
+  // first render happens to land a beat before the fresh bookings list has
+  // reached context, `booking` would be briefly undefined — which used to
+  // show a scary "not found / may have been deleted" message even though
+  // the save genuinely succeeded. Give it one retry before believing that.
+  const [retrying, setRetrying] = useState(!booking);
+  const hasRetried = useRef(false);
+
+  useEffect(() => {
+    if (!booking && !hasRetried.current) {
+      hasRetried.current = true;
+      setRetrying(true);
+      refreshBookings().finally(() => setRetrying(false));
+    } else if (booking) {
+      setRetrying(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking, id]);
+
   if (!booking) {
+    if (retrying) {
+      return (
+        <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
+          <FiLoader className="animate-spin" size={20} />
+          <span className="text-sm">Loading booking…</span>
+        </div>
+      );
+    }
     return (
       <EmptyState
         message="That booking could not be found. It may have been deleted."

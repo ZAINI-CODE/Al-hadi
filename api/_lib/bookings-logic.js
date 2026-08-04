@@ -6,8 +6,14 @@
 export const TIME_SLOTS = {
   Morning: { label: 'Morning', timing: '10:00 AM - 4:00 PM' },
   Evening: { label: 'Evening', timing: '5:00 PM - 11:00 PM' },
-  Night: { label: 'Night', timing: '11:45 PM - 6:00 AM' }
+  Night: { label: 'Night', timing: '1:00 AM - 6:00 AM' }
 };
+
+// "Custom" has no fixed timing — the admin provides customStart/customEnd
+// per booking instead. It's valid as a `slot` value but deliberately isn't
+// in TIME_SLOTS above, since that map is specifically "slots with a known
+// fixed timing."
+export const CUSTOM_SLOT_KEY = 'Custom';
 
 export function generateBookingId(existingBookings) {
   const year = new Date().getFullYear();
@@ -19,6 +25,11 @@ export function generateBookingId(existingBookings) {
   return `AHF-${year}-${String(next).padStart(3, '0')}`;
 }
 
+// Note: for Custom-timed bookings this only checks date+slot equality, not
+// actual time-range overlap against fixed slots or other Custom bookings —
+// admins should sanity-check the calendar for that day before confirming a
+// custom-time booking. Doing full interval-overlap detection was left out
+// to keep this simple; worth revisiting if Custom bookings become common.
 export function findConflict(bookings, { date, slot, excludeId }) {
   return bookings.find((b) => b.id !== excludeId && b.date === date && b.slot === slot);
 }
@@ -30,8 +41,11 @@ export function validateBookingPayload(payload) {
       return `Missing required field: ${field}`;
     }
   }
-  if (!TIME_SLOTS[payload.slot]) {
+  if (!TIME_SLOTS[payload.slot] && payload.slot !== CUSTOM_SLOT_KEY) {
     return `Invalid time slot: ${payload.slot}`;
+  }
+  if (payload.slot === CUSTOM_SLOT_KEY && (!payload.customStart || !payload.customEnd)) {
+    return 'Custom time slot needs both a start and end time.';
   }
   return null;
 }
@@ -44,8 +58,11 @@ export function buildBookingRecord(payload, { id, createdAt, businessName }) {
     farmName: businessName,
     customerName: String(payload.customerName).trim(),
     phone: String(payload.phone).trim(),
+    address: (payload.address || '').trim(),
     date: payload.date,
     slot: payload.slot,
+    customStart: payload.slot === CUSTOM_SLOT_KEY ? payload.customStart || '' : '',
+    customEnd: payload.slot === CUSTOM_SLOT_KEY ? payload.customEnd || '' : '',
     eventType: payload.eventType || '',
     guests: Number(payload.guests) || 0,
     total,

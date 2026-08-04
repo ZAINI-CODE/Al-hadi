@@ -2,13 +2,13 @@
 //
 // Client-safe constants shared across components/pages. Actual data
 // (bookings, settings) now lives on the server — see services/api.js.
-// This file replaces the old storage.js, which used to own both.
 
 export const BUSINESS_NAME = 'AL HADI FARMHOUSE';
 
 export const DEFAULT_SETTINGS = {
   businessName: BUSINESS_NAME,
   logo: '',
+  heroImage: '', // the big homepage banner photo — separate from the gallery
   phone: '',
   whatsapp: '',
   address: '',
@@ -25,25 +25,46 @@ export const DEFAULT_SETTINGS = {
     'Parking',
     'Washrooms'
   ],
-  gallery: [],
-  heroTagline: 'A premium event venue & swimming pool for your celebrations.'
+  gallery: [], // photos: [{ id, src, caption }]
+  galleryVideos: [], // videos: [{ id, src, caption }]
+  heroTagline: 'A premium event venue & swimming pool for your celebrations.',
+  pricing: {
+    morning: '',
+    weekday: '',
+    weekend: ''
+  }
 };
 
+// Fixed slots with a known timing. "Custom" is handled separately — it has
+// no fixed timing, the admin types a start/end time per booking instead.
 export const TIME_SLOTS = {
   Morning: { label: 'Morning', timing: '10:00 AM - 4:00 PM' },
   Evening: { label: 'Evening', timing: '5:00 PM - 11:00 PM' },
   Night: { label: 'Night', timing: '1:00 AM - 6:00 AM' }
 };
 
+export const CUSTOM_SLOT_KEY = 'Custom';
+
+export function slotTimingLabel(booking) {
+  if (!booking) return '';
+  if (booking.slot === CUSTOM_SLOT_KEY) {
+    return booking.customStart && booking.customEnd ? `${booking.customStart} - ${booking.customEnd}` : 'Custom timing';
+  }
+  return TIME_SLOTS[booking.slot]?.timing || '';
+}
+
 // A single farmhouse only needs to know *what kind* of event is happening,
-// not *which* property — this replaces the old multi-property "Farm Name"
-// field with something actually useful for a one-property business.
+// not *which* property. Categories match what's actually booked at a
+// Pakistani farmhouse venue rather than generic corporate-event defaults.
 export const EVENT_TYPES = [
-  'Birthday Party',
+  'Mehndi',
+  'Barat',
+  'Walima',
+  'Nikkah',
   'Family Gathering',
+  'Birthday Party',
   'Pool Party',
   'Corporate Event',
-  'Wedding / Function',
   'Friends Get-together',
   'Other'
 ];

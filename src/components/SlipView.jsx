@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { TIME_SLOTS } from '../services/constants';
+import { TIME_SLOTS, CUSTOM_SLOT_KEY, slotTimingLabel } from '../services/constants';
 import { formatMoney, formatDateLong, dayOfWeek } from '../utils/format';
 import Logo from './Logo';
 
@@ -8,7 +8,8 @@ import Logo from './Logo';
 // fit a single A4 page when printed or exported.
 const SlipView = forwardRef(({ booking, settings }, ref) => {
   if (!booking) return null;
-  const slot = TIME_SLOTS[booking.slot];
+  const slotLabel = booking.slot === CUSTOM_SLOT_KEY ? 'Custom' : TIME_SLOTS[booking.slot]?.label || booking.slot;
+  const slotTiming = slotTimingLabel(booking);
 
   return (
     <div
@@ -50,12 +51,9 @@ const SlipView = forwardRef(({ booking, settings }, ref) => {
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 mb-4">
           <Field label="Customer Name" value={booking.customerName} />
           <Field label="Phone Number" value={booking.phone} />
+          {booking.address && <Field label="Address" value={booking.address} />}
           <Field label="Booking Date" value={`${formatDateLong(booking.date)}`} sub={dayOfWeek(booking.date)} />
-          <Field
-            label="Time Slot"
-            value={slot ? slot.label : booking.slot}
-            sub={slot ? slot.timing : ''}
-          />
+          <Field label="Time Slot" value={slotLabel} sub={slotTiming} />
           <Field label="Number of Guests" value={booking.guests} />
         </div>
 
