@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createSessionCookie, isAuthenticated, requireAdmin } from '../api/_lib/auth.js';
+import { matchesPassword, loginRetryAfter } from '../api/_lib/login-policy.js';
 import login from '../api/login.js';
 import logout from '../api/logout.js';
 import me from '../api/me.js';
@@ -43,6 +44,7 @@ test('login, session checks and logout are never cached', async (t) => {
   const session = response();
   await me({ method: 'GET', headers: { cookie: cookie.split(';')[0] } }, session);
   assert.equal(session.data.authenticated, true);
+  assert.equal(isAuthenticated({ headers: { cookie: cookie.split(';')[0] + '.extra' } }), false);
   const signedOut = response();
   await logout({ method: 'POST' }, signedOut);
   assert.match(signedOut.headers['Set-Cookie'], /Max-Age=0/);
@@ -95,4 +97,50 @@ test('analytics omits admin pages, unknown paths, query strings and hashes', () 
   assert.equal(view('/admin/bookings/123'), null);
   assert.equal(view('/unexpected'), null);
   assert.equal(view('/availability?date=2027-01-04#details').url, 'https://venue.example/availability');
+});
+
+test('session checks reject methods other than GET', async () => {
+  const res = response();
+  await me({ method: 'POST', headers: {} }, res);
+  assert.equal(res.code, 405);
+  assert.equal(res.headers.Allow, 'GET');
+});
+
+test('login fails closed without a signing secret', async (t) => {
+  const before = process.env.ADMIN_SESSION_SECRET;
+  delete process.env.ADMIN_SESSION_SECRET;
+  t.after(() => {
+    if (before !== undefined) process.env.ADMIN_SESSION_SECRET = before;
+  });
+  const res = response();
+  await login({ method: 'POST', body: {} }, res);
+  assert.equal(res.code, 503);
+  assert.equal(res.headers['Set-Cookie'], undefined);
+  assert.doesNotMatch(res.data.error, /ADMIN_/);
+});
+
+test('password comparison requires a matching string', () => {
+  const secret = randomBytes(32);
+  const password = randomBytes(16).toString('hex');
+  assert.equal(matchesPassword(password, password, secret), true);
+  for (const input of [null, [], {}, '', password + 'x']) {
+    assert.equal(matchesPassword(input, password, secret), false);
+  }
+});
+
+test('login counters isolate clients, hide addresses and reset each minute', async () => {
+  const counts = new Map();
+  const increment = async (key) => {
+    assert.match(key, /^ahf:login:\d+:[a-f0-9]{64}$/);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    return counts.get(key);
+  };
+  const secret = randomBytes(32);
+  const attempt = (ip, now) => loginRetryAfter(
+    { headers: { 'x-vercel-forwarded-for': ip } }, increment, secret, now
+  );
+  for (let i = 0; i < 8; i++) assert.equal(await attempt('192.0.2.1', 61000), 0);
+  assert.equal(await attempt('192.0.2.1', 75000), 45);
+  assert.equal(await attempt('192.0.2.2', 75000), 0);
+  assert.equal(await attempt('192.0.2.1', 120000), 0);
 });
