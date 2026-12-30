@@ -38,7 +38,7 @@ export function clearSessionCookie() {
 }
 
 function parseCookies(cookieHeader) {
-  const out = {};
+  const out = Object.create(null);
   if (!cookieHeader) return out;
   cookieHeader.split(';').forEach((part) => {
     const idx = part.indexOf('=');
@@ -54,9 +54,8 @@ export function isAuthenticated(req) {
   try {
     const cookies = parseCookies(req.headers.cookie);
     const raw = cookies[COOKIE_NAME];
-    if (!raw) return false;
+    if (!/^\d{13}\.[a-f0-9]{64}$/.test(raw || '')) return false;
     const [expiresAtStr, signature] = raw.split('.');
-    if (!expiresAtStr || !signature) return false;
     const expected = sign(expiresAtStr);
     const sigBuf = Buffer.from(signature, 'hex');
     const expectedBuf = Buffer.from(expected, 'hex');
