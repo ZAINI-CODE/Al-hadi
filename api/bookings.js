@@ -14,6 +14,9 @@ async function handler(req, res) {
 
   if (req.method === 'POST') {
     const payload = req.body || {};
+    const settings = await getSettings();
+    const farm = settings.farms.find(f => f.id === (payload.farmId || 'al-hadi'));
+    if (!farm) return res.status(400).json({ error: 'Choose a valid farmhouse.' });
     const error = validateBookingPayload(payload);
     if (error) {
       res.status(400).json({ error });
@@ -21,15 +24,14 @@ async function handler(req, res) {
     }
 
     const bookings = await getBookings();
-    const conflict = findConflict(bookings, { date: payload.date, slot: payload.slot });
+    const conflict = findConflict(bookings, { farmId: farm.id, date: payload.date, slot: payload.slot });
     if (conflict) {
-      res.status(409).json({ error: 'Al Hadi Farmhouse is already booked for this date and time slot.' });
+      res.status(409).json({ error: 'This farmhouse is already booked for this date and time slot.' });
       return;
     }
 
-    const settings = await getSettings();
     const id = generateBookingId(bookings);
-    const record = buildBookingRecord(payload, { id, businessName: settings.businessName });
+    const record = buildBookingRecord(payload, { id, businessName: farm.name });
     bookings.push(record);
     await saveBookingsList(bookings);
     res.status(201).json(record);
@@ -42,6 +44,9 @@ async function handler(req, res) {
       res.status(400).json({ error: 'Missing booking id.' });
       return;
     }
+    const settings = await getSettings();
+    const farm = settings.farms.find(f => f.id === (payload.farmId || 'al-hadi'));
+    if (!farm) return res.status(400).json({ error: 'Choose a valid farmhouse.' });
     const error = validateBookingPayload(payload);
     if (error) {
       res.status(400).json({ error });
@@ -55,17 +60,16 @@ async function handler(req, res) {
       return;
     }
 
-    const conflict = findConflict(bookings, { date: payload.date, slot: payload.slot, excludeId: payload.id });
+    const conflict = findConflict(bookings, { farmId: farm.id, date: payload.date, slot: payload.slot, excludeId: payload.id });
     if (conflict) {
-      res.status(409).json({ error: 'Al Hadi Farmhouse is already booked for this date and time slot.' });
+      res.status(409).json({ error: 'This farmhouse is already booked for this date and time slot.' });
       return;
     }
 
-    const settings = await getSettings();
     const record = buildBookingRecord(payload, {
       id: payload.id,
       createdAt: bookings[idx].createdAt,
-      businessName: settings.businessName
+      businessName: farm.name
     });
     bookings[idx] = record;
     await saveBookingsList(bookings);
