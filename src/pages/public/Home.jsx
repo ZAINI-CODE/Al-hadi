@@ -1,208 +1,108 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { FiArrowRight, FiMapPin, FiCalendar, FiTag } from 'react-icons/fi';
-import { FaWhatsapp } from 'react-icons/fa';
-import { useData } from '../../context/DataContext';
-import PlaceholderImage from '../../components/PlaceholderImage';
-import { iconForFacility } from '../../utils/facilityIcons';
-import { formatMoney } from '../../utils/format';
+import { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCamera, FiPause, FiPlay, FiSearch, FiVideo } from 'react-icons/fi';
+import { Cover } from './Gallery';
+import { money, startingRate } from './Pricing';
+import Location from './Location';
+import Facilities from './Facilities';
+import { facilityLabel } from '../../utils/facilityIcons';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0 }
-};
-const stagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08 } }
-};
+function Highlights({ farms }) {
+  const [index, setIndex] = useState(0);
+  const [paused, pause] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [hover, setHover] = useState(false);
+  const count = farms.length;
+  const farm = farms[index % count];
+  useEffect(() => {
+    if (paused || hover || count < 2) return;
+    const timer = setInterval(() => setIndex(i => (i + 1) % count), 6000);
+    return () => clearInterval(timer);
+  }, [paused, hover, count]);
+
+  function move(step) {
+    pause(true);
+    setIndex(i => (i + count + step) % count);
+  }
+  return <section className="ff-hero" aria-label="Featured farmhouses">
+    <div className="ff-intro">
+      <span className="ff-kicker">Farmhouse collection</span>
+      <h1>Find your<br /><em>farmhouse.</em></h1>
+      <p>Compare prices, explore the grounds and plan your gathering with our team.</p>
+      <a href="#directory" className="ff-button">Explore farmhouses <FiArrowRight /></a>
+    </div>
+    <div className="ff-feature" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <div className="ff-slide" key={farm.id}><Cover farm={farm} eager /></div>
+      {farm.example && <span className="ff-example">Example listing</span>}
+      <div className="ff-strip">
+        <div>
+          <span>{String(index % count + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+          <Link to={'/farmhouses/' + farm.id} onFocus={() => pause(true)}>{farm.name} <FiArrowUpRight /></Link>
+        </div>
+        {count > 1 && <div className="ff-arrows">
+          <button aria-label="Previous farmhouse" onClick={() => move(-1)}><FiArrowLeft /></button>
+          <button aria-label={paused ? 'Play highlights' : 'Pause highlights'} onClick={() => pause(v => !v)}>{paused ? <FiPlay /> : <FiPause />}</button>
+          <button aria-label="Next farmhouse" onClick={() => move(1)}><FiArrowRight /></button>
+        </div>}
+      </div>
+    </div>
+  </section>;
+}
+
+const empty = { term: '', guests: '', budget: '', facility: '', sort: '' };
 
 export default function Home() {
-  const { settings } = useData();
-  const waNumber = (settings.whatsapp || '').replace(/[^0-9]/g, '');
-  const facilities = (settings.facilities || []).slice(0, 6);
-  const gallery = (settings.gallery || []).slice(0, 6);
-  const pricing = settings.pricing || {};
-  const hasPricing = pricing.morning || pricing.weekday || pricing.weekend;
-
-  return (
-    <div>
-      {/* Hero */}
-      <section className="relative bg-gradient-to-b from-green-50 to-white overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-          <motion.div variants={stagger} initial="hidden" animate="show">
-            <motion.span
-              variants={fadeUp}
-              transition={{ duration: 0.5 }}
-              className="inline-block text-xs font-semibold uppercase tracking-wider text-green-700 bg-green-100 px-3 py-1 rounded-full mb-4"
-            >
-              Welcome to
-            </motion.span>
-            <motion.h1
-              variants={fadeUp}
-              transition={{ duration: 0.55 }}
-              className="text-4xl sm:text-5xl font-bold text-stone-900 leading-tight mb-4"
-            >
-              {settings.businessName || 'AL HADI FARMHOUSE'}
-            </motion.h1>
-            <motion.p variants={fadeUp} transition={{ duration: 0.5 }} className="text-lg text-stone-600 mb-8 max-w-md">
-              {settings.heroTagline || 'A premium event venue & swimming pool for your celebrations.'}
-            </motion.p>
-            <motion.div variants={fadeUp} transition={{ duration: 0.5 }} className="flex flex-wrap gap-3">
-              <Link
-                to="/availability"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-green-700 hover:bg-green-800 text-white text-sm font-semibold transition-transform hover:-translate-y-0.5"
-              >
-                <FiCalendar size={16} /> Check Availability
-              </Link>
-              {waNumber && (
-                <a
-                  href={`https://wa.me/${waNumber}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-stone-200 hover:border-green-300 text-stone-700 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-                >
-                  <FaWhatsapp size={16} className="text-green-700" /> Enquire on WhatsApp
-                </a>
-              )}
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, x: 20 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-          >
-            {settings.heroImage ? (
-              <div className="rounded-3xl overflow-hidden aspect-[4/3] w-full shadow-xl">
-                <img src={settings.heroImage} alt={settings.businessName} className="w-full h-full object-cover" />
-              </div>
-            ) : (
-              <PlaceholderImage className="rounded-3xl aspect-[4/3] w-full" label="Farmhouse photo coming soon" iconSize={40} />
-            )}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Facilities preview */}
-      {facilities.length > 0 && (
-        <Reveal className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-          <div className="flex items-end justify-between mb-8 flex-wrap gap-3">
-            <h2 className="text-2xl font-bold text-stone-900">What's included</h2>
-            <Link to="/facilities" className="text-sm font-semibold text-green-700 hover:text-green-800 inline-flex items-center gap-1">
-              All facilities <FiArrowRight size={14} />
-            </Link>
-          </div>
-          <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {facilities.map((f) => {
-              const Icon = iconForFacility(f);
-              return (
-                <motion.div
-                  key={f}
-                  variants={fadeUp}
-                  transition={{ duration: 0.35 }}
-                  className="flex items-center gap-3 bg-stone-50 border border-stone-100 rounded-2xl p-4"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-green-700/10 text-green-700 flex items-center justify-center shrink-0">
-                    <Icon size={18} />
-                  </div>
-                  <span className="text-sm font-medium text-stone-700">{f}</span>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-        </Reveal>
-      )}
-
-      {/* Pricing preview */}
-      {hasPricing && (
-        <section className="bg-stone-50 py-16">
-          <Reveal className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="flex items-end justify-between mb-8 flex-wrap gap-3">
-              <h2 className="text-2xl font-bold text-stone-900">Pricing</h2>
-              <Link to="/pricing" className="text-sm font-semibold text-green-700 hover:text-green-800 inline-flex items-center gap-1">
-                Full pricing <FiArrowRight size={14} />
-              </Link>
-            </div>
-            <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {pricing.morning && <PriceCard label="Morning" value={pricing.morning} note="Any day of the week" />}
-              {pricing.weekday && <PriceCard label="Weekday" value={pricing.weekday} note="Evening / Night, Mon–Fri" />}
-              {pricing.weekend && <PriceCard label="Weekend" value={pricing.weekend} note="Evening / Night, Sat–Sun" highlight />}
-            </motion.div>
-          </Reveal>
-        </section>
-      )}
-
-      {/* Gallery preview */}
-      <Reveal className={`${hasPricing ? '' : 'bg-stone-50'} py-16`} wrapperClassName={hasPricing ? 'bg-white' : 'bg-stone-50'}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex items-end justify-between mb-8 flex-wrap gap-3">
-            <h2 className="text-2xl font-bold text-stone-900">A glimpse of the venue</h2>
-            <Link to="/gallery" className="text-sm font-semibold text-green-700 hover:text-green-800 inline-flex items-center gap-1">
-              Full gallery <FiArrowRight size={14} />
-            </Link>
-          </div>
-          <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {gallery.length > 0
-              ? gallery.map((p) => (
-                  <motion.div key={p.id} variants={fadeUp} transition={{ duration: 0.4 }} className="rounded-2xl overflow-hidden aspect-square bg-white">
-                    <img src={p.src} alt={p.caption || 'Al Hadi Farmhouse'} loading="lazy" className="w-full h-full object-cover" />
-                  </motion.div>
-                ))
-              : Array.from({ length: 6 }).map((_, i) => (
-                  <PlaceholderImage key={i} className="rounded-2xl aspect-square" label="" iconSize={22} />
-                ))}
-          </motion.div>
-        </div>
-      </Reveal>
-
-      {/* Location teaser */}
-      <Reveal className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-        <div className="bg-green-800 rounded-3xl px-6 sm:px-10 py-10 sm:py-14 text-center">
-          <FiMapPin size={28} className="text-green-300 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Find us</h2>
-          <p className="text-green-100 mb-6 max-w-md mx-auto">
-            {settings.address || 'Address coming soon — get in touch for directions.'}
-          </p>
-          <Link
-            to="/location"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-green-50 text-green-800 text-sm font-semibold"
-          >
-            Get Directions <FiArrowRight size={15} />
-          </Link>
-        </div>
-      </Reveal>
-    </div>
+  const farms = useOutletContext();
+  const [filters, setFilters] = useState(empty);
+  const { term, guests, budget, facility, sort } = filters;
+  const bind = key => ({ value: filters[key], onChange: e => setFilters({ ...filters, [key]: e.target.value }) });
+  const options = [...new Set(farms.flatMap(f => f.facilities))].sort();
+  const matches = farms.filter(f =>
+    (f.name + ' ' + f.area).toLowerCase().includes(term.toLowerCase().trim()) &&
+    (!guests || Number(f.capacity) >= Number(guests)) &&
+    (!budget || startingRate(f) <= Number(budget)) &&
+    (!facility || f.facilities.includes(facility))
   );
-}
+  if (sort === 'price') matches.sort((a, b) => startingRate(a) - startingRate(b));
+  if (sort === 'capacity') matches.sort((a, b) => b.capacity - a.capacity);
 
-function PriceCard({ label, value, note, highlight }) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      transition={{ duration: 0.35 }}
-      className={`rounded-2xl p-6 border ${highlight ? 'bg-green-800 border-green-800 text-white' : 'bg-white border-stone-100 text-stone-900'}`}
-    >
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${highlight ? 'bg-white/15 text-white' : 'bg-green-700/10 text-green-700'}`}>
-        <FiTag size={18} />
+  if (!farms.length) return <div className="ff-empty"><h2>More farmhouses coming soon</h2><p>Send a WhatsApp enquiry to speak with our team.</p></div>;
+
+  return <>
+    <Highlights farms={farms} />
+    <section id="directory">
+      <div className="ff-filters" role="search">
+        <label>Farmhouse or area<span><FiSearch /><input type="search" placeholder="Search by name or area" {...bind('term')} /></span></label>
+        <label>Guests<input type="number" min="1" placeholder="Any group size" {...bind('guests')} /></label>
+        <label>Max starting rate (PKR)<input type="number" min="1" placeholder="Any price" {...bind('budget')} /></label>
+        <label>Facility<select {...bind('facility')}><option value="">All facilities</option>
+          {options.map(name => <option key={name} value={name}>{facilityLabel(name)}</option>)}</select></label>
+        <button onClick={() => setFilters(empty)}>Reset</button>
       </div>
-      <div className={`text-xs font-semibold uppercase tracking-wider mb-1 ${highlight ? 'text-green-200' : 'text-stone-400'}`}>{label}</div>
-      <div className="text-2xl font-bold mb-1">{formatMoney(value)}</div>
-      <div className={`text-xs ${highlight ? 'text-green-200' : 'text-stone-500'}`}>{note}</div>
-    </motion.div>
-  );
-}
-
-// Simple scroll-reveal wrapper for whole sections (fades + rises into view once).
-function Reveal({ children, className = '', wrapperClassName = '' }) {
-  return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5 }}
-      className={wrapperClassName}
-    >
-      <div className={className}>{children}</div>
-    </motion.section>
-  );
+      <div className="ff-title">
+        <h2>Farmhouses <sup aria-live="polite">{matches.length}</sup></h2>
+        <select aria-label="Sort listings" {...bind('sort')}><option value="">Featured</option>
+          <option value="price">Lowest price</option><option value="capacity">Largest capacity</option></select>
+      </div>
+      {matches.some(f => f.example) && <p className="ff-disclaimer">Example listings use illustrations, sample prices and sample facilities.</p>}
+      {!matches.length && <div className="ff-empty" role="status"><h2>No farmhouses match</h2><button className="ff-button" onClick={() => setFilters(empty)}>Clear filters</button></div>}
+      <div className="ff-grid">
+        {matches.map(f => <Link key={f.id} to={'/farmhouses/' + f.id} className="ff-card">
+          <div className="ff-cover">
+            <Cover farm={f} />
+            {f.example && <span className="ff-example">Example</span>}
+            <span className="ff-counter"><FiCamera />{f.photos.length}{!!f.videos.length && <><FiVideo />{f.videos.length}</>}</span>
+          </div>
+          <div className="ff-card-body">
+            <h3>{f.name}</h3>
+            <Location farm={f} />
+            <Facilities farm={f} compact />
+            <div className="ff-rate">
+              <div>{Number.isFinite(startingRate(f)) && <small>From</small>}<b>{money(startingRate(f))}</b></div>
+              <span>View details <FiArrowUpRight /></span>
+            </div>
+          </div>
+        </Link>)}
+      </div>
+    </section>
+  </>;
 }
