@@ -1,9 +1,20 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export function matchesPassword(value, password, secret) {
-  if (typeof value !== 'string' || !value || !password || !secret) return false;
-  const digest = (input) => createHmac('sha256', secret).update(input).digest();
-  return timingSafeEqual(digest(value), digest(password));
+export function matchesPassword(value, password) {
+  if (typeof value !== 'string' || !value || typeof password !== 'string' || !password) return false;
+
+  // ADMIN_PASSWORD is already provided by the environment. Compare in memory
+  // without deriving or storing a password hash. Include the length so trailing
+  // zeroes cannot be mistaken for padding.
+  const width = Math.max(256, password.length);
+  if (value.length > width) return false;
+  function padded(input) {
+    const bytes = Buffer.alloc(4 + width * 2);
+    bytes.writeUInt32BE(input.length);
+    bytes.write(input, 4, 'utf16le');
+    return bytes;
+  }
+  return timingSafeEqual(padded(value), padded(password));
 }
 
 export async function loginRetryAfter(req, countAttempts, secret, now = Date.now()) {
