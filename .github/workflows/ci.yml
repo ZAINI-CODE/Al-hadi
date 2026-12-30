@@ -1,0 +1,32 @@
+name: Dependency check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/ci.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Preview dependency updates without changing the repository
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund html2pdf.js@0.14 react-router-dom@6 @vercel/analytics@2.0.1
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-dev vite@8 @vitejs/plugin-react@6
+          npm update --package-lock-only --ignore-scripts --no-audit --no-fund dompurify jspdf source-map-js postcss-selector-parser
+          git diff --no-color -- package.json package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npm audit
