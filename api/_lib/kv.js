@@ -1,20 +1,17 @@
-// api/_lib/kv.js
-//
-// Thin wrapper around Upstash Redis (via Vercel's Marketplace Redis
-// integration). This is the ONLY file that talks to the database — every
-// API route calls through here, mirroring the same "one file owns storage"
-// pattern the frontend's old services/storage.js used for LocalStorage. If
-// this project ever needs a different database, this is the only file
-// that changes.
-//
-// Requires a Redis store attached to the Vercel project: Storage tab →
-// Create Database → search "Redis" (Upstash) → connect. That automatically
-// injects UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as
-// environment variables, which Redis.fromEnv() reads — nothing to
-// configure here.
 import { Redis } from '@upstash/redis';
 
-const redis = Redis.fromEnv();
+// Direct Upstash credentials or the Vercel Marketplace integration.
+const redis = new Redis({
+  url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
+  token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
+});
+
+export async function countLoginAttempts(key) {
+  // Expire the counter even when a request is interrupted.
+  const [count] = await redis.multi().incr(key).expire(key, 120).exec();
+  if (!Number.isInteger(count)) throw new Error('Login counter unavailable.');
+  return count;
+}
 
 const KEYS = {
   bookings: 'al_hadi_bookings',
