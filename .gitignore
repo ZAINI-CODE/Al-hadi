@@ -13,4 +13,8 @@ bookings.json
 bookings-backup-*.json
 *.pem
 *.key
+*.p12
+*.pfx
+.envrc
+*-confirmation.pdf
 npm-debug.log*
