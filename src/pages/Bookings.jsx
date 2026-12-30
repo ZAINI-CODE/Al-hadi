@@ -7,12 +7,13 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { TIME_SLOTS, EVENT_TYPES } from '../services/constants';
 
 export default function Bookings() {
-  const { bookings, removeBooking, pushToast } = useData();
+  const { bookings, settings, removeBooking, pushToast } = useData();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState(searchParams.get('date') || '');
   const [eventFilter, setEventFilter] = useState('');
+  const [farm, setFarm] = useState('');
   const [slotFilter, setSlotFilter] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -36,9 +37,11 @@ export default function Bookings() {
     const term = search.trim().toLowerCase();
     return [...bookings]
       .filter((b) => {
+        if (farm && (b.farmId || 'al-hadi') !== farm) return false;
         if (term) {
           const hit =
             b.id.toLowerCase().includes(term) ||
+            (b.farmName || '').toLowerCase().includes(term) ||
             b.customerName.toLowerCase().includes(term) ||
             b.phone.toLowerCase().includes(term) ||
             (b.eventType || '').toLowerCase().includes(term) ||
@@ -51,10 +54,11 @@ export default function Bookings() {
         return true;
       })
       .sort((a, b) => b.createdAt - a.createdAt);
-  }, [bookings, search, dateFilter, eventFilter, slotFilter]);
+  }, [bookings, farm, search, dateFilter, eventFilter, slotFilter]);
 
-  const hasActiveFilters = search || dateFilter || eventFilter || slotFilter;
+  const hasActiveFilters = farm || search || dateFilter || eventFilter || slotFilter;
   const clearFilters = () => {
+    setFarm('');
     setSearch('');
     setEventFilter('');
     setSlotFilter('');
@@ -98,7 +102,9 @@ export default function Bookings() {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <FilterSelect label="Farmhouse" value={farm} onChange={setFarm}
+            options={[{ value: '', label: 'All farmhouses' }, ...settings.farms.map(f => ({ value: f.id, label: f.name }))]} />
           <FilterSelect label="Date" type="date" value={dateFilter} onChange={clearDateFromUrl} />
           <FilterSelect
             label="Event Type"
