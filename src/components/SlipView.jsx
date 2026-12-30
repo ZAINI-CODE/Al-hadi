@@ -23,10 +23,10 @@ const SlipView = forwardRef(({ booking, settings }, ref) => {
           <Logo settings={settings} size={48} rounded="rounded-xl" />
           <div>
             <div className="font-bold text-lg tracking-tight text-white leading-tight">
-              {settings.businessName || 'AL HADI FARMHOUSE'}
+              {booking.farmName || 'Al Hadi Farmhouse'}
             </div>
             <div className="text-[10px] uppercase tracking-[0.16em] text-emerald-400 mt-0.5">
-              Booking Confirmation
+              Fun_Farmhouses · Booking Confirmation
             </div>
           </div>
         </div>
