@@ -7,6 +7,8 @@ const DataContext = createContext(null);
 export function DataProvider({ children }) {
   const [bookings, setBookings] = useState([]);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [directoryState, setDirectoryState] = useState('loading');
+  const directoryRequest = useRef(0);
   const [toasts, setToasts] = useState([]);
 
   // Auth: null while we haven't checked yet, then true/false.
@@ -17,6 +19,9 @@ export function DataProvider({ children }) {
 
   const clearSession = useCallback(() => {
     bookingRequest.current += 1;
+    directoryRequest.current += 1;
+    setSettings(DEFAULT_SETTINGS);
+    setDirectoryState('loading');
     setIsAuthenticated(false);
     setBookings([]);
     setBookingsLoaded(false);
@@ -30,24 +35,26 @@ export function DataProvider({ children }) {
     }, 3200);
   }, []);
 
-  // Settings are public — load them for everyone (public site needs them too).
-  // `settings` must never become null/undefined — every page (public and
-  // admin) reads settings.whatsapp/settings.gallery/etc. without optional
-  // chaining, trusting DataContext to always hand back a real object.
-  const refreshSettings = useCallback(async () => {
+  const refreshSettings = useCallback(async (admin = false) => {
+    const id = ++directoryRequest.current;
     try {
-      const s = await api.fetchSettings();
-      if (s && typeof s === 'object') {
-        setSettings(s);
-        return s;
+      const next = await api.fetchSettings(admin);
+      if (!Array.isArray(next?.farms)) throw new Error('Invalid directory.');
+      if (id === directoryRequest.current) {
+        setSettings(next);
+        setDirectoryState('ready');
       }
-      console.warn('Settings response was not an object — keeping previous settings.', s);
-      return null;
-    } catch (err) {
-      console.error('Failed to load settings:', err.message);
+      return next;
+    } catch (error) {
+      if (id === directoryRequest.current) {
+        if (error.status === 401) clearSession();
+        setDirectoryState('error');
+      }
       return null;
     }
-  }, []);
+  }, [clearSession]);
+
+  useEffect(() => { refreshSettings(isAuthenticated === true); }, [isAuthenticated, refreshSettings]);
 
   const refreshBookings = useCallback(async () => {
     const requestId = ++bookingRequest.current;
@@ -84,7 +91,6 @@ export function DataProvider({ children }) {
   }, [refreshBookings]);
 
   useEffect(() => {
-    refreshSettings();
     checkAuth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -136,6 +142,7 @@ export function DataProvider({ children }) {
   const updateSettings = useCallback(
     async (next) => {
       const saved = await api.saveSettings(next);
+      directoryRequest.current += 1;
       setSettings(saved);
       return saved;
     },
@@ -147,13 +154,14 @@ export function DataProvider({ children }) {
   // the server re-checks this authoritatively on save regardless, this is
   // just for instant UI feedback before the request round-trips.
   const checkConflict = useCallback(
-    ({ date, slot, excludeId }) => bookings.find((b) => b.id !== excludeId && b.date === date && b.slot === slot),
+    ({ farmId, date, slot, excludeId }) => bookings.find((b) => b.id !== excludeId && (b.farmId || 'al-hadi') === farmId && b.date === date && b.slot === slot),
     [bookings]
   );
 
   const value = {
     bookings,
     settings,
+    directoryState,
     toasts,
     pushToast,
     isAuthenticated,
