@@ -4,6 +4,8 @@
 
 # Al Hadi Farmhouse
 
+[Live website](https://al-hadi-seven.vercel.app) · [Check availability](https://al-hadi-seven.vercel.app/availability)
+
 [![Project checks](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml)
 
 Al Hadi Farmhouse is a booking website for a single event venue. Guests can compare rates, see the facilities and check dates before contacting the team on WhatsApp. Staff confirm each reservation in a private dashboard, record payments and issue a printable confirmation slip.
@@ -55,11 +57,19 @@ Open the local URL printed by the CLI. Visit `/availability` to check the public
 | --- | --- |
 | `ADMIN_PASSWORD` | Strong, unique password for the shared staff login |
 | `ADMIN_SESSION_SECRET` | Independent random secret used to sign the seven-day session cookie |
-| `UPSTASH_REDIS_REST_URL` | REST endpoint of the selected Redis database |
-| `UPSTASH_REDIS_REST_TOKEN` | Server-side token with read and write access |
+| `KV_REST_API_URL` or `UPSTASH_REDIS_REST_URL` | REST endpoint of the selected Redis database |
+| `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_TOKEN` | Server-side token with read and write access |
 | `VITE_ENABLE_ANALYTICS` | Optional public flag. Leave unset or `false` to disable analytics. |
 
+The Vercel Marketplace integration supplies the `KV_REST_API_*` pair. A direct Upstash connection can use the `UPSTASH_REDIS_REST_*` pair instead. Use one matching pair per environment.
+
 Generate a fresh session secret locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Store it in the appropriate environment. Changing the signing secret invalidates existing sessions. Never put passwords, tokens or signing secrets in a `VITE_` variable.
+
+### First sign-in with an empty database
+
+1. Open `/admin/login` and enter the production `ADMIN_PASSWORD` from Vercel. Keep this shared password private.
+2. In **Settings**, confirm the venue name and facilities, then add the phone, WhatsApp number with country code, address, rates and photos.
+3. Check the public pages after the cache refreshes. An empty booking list displays free slots. Reconcile existing reservations before accepting inquiries.
 
 ## Recover existing data
 
@@ -101,6 +111,8 @@ The [React routes](src/App.jsx) load guest and staff pages on demand. [DataConte
 | `PUT /api/settings` | Staff only. Publish updated venue information. |
 | `POST /api/backup`, `DELETE /api/backup` | Staff only. Replace or clear the booking list. |
 
+On Vercel, the login endpoint allows eight attempts per IP address per minute. Short-lived Redis counters use a keyed digest of the address. Login pauses if the counter is unavailable. Admin and API paths request no indexing.
+
 The installable app opens at `/admin`. Its [service worker](public/sw.js) keeps static assets for repeat visits and skips API requests. Live data needs a connection. Booking exports and confirmation PDFs contain personal information. Store them outside the repository.
 
 ## Deployment
@@ -116,7 +128,7 @@ The installable app opens at `/admin`. Its [service worker](public/sw.js) keeps 
 | --- | --- |
 | Login or availability returns HTML | Run `npx vercel dev` so that the API routes are available. |
 | Empty dashboard on a new machine | Verify the selected Vercel project, environment and Redis database before importing anything. |
-| Media changes fail to save | Try smaller images or shorter clips. The entire settings document, including encoded media, travels in one request. |
+| Media changes fail to save | Keep individual clips under 3 MB and the entire settings document, including encoded images and videos, within 4.4 MB. |
 | Vercel reports `DEPLOYMENT_NOT_FOUND` | Check the project's active deployment and assigned domain. Verify the URL before adding it to GitHub About. |
 
 [Project checks](.github/workflows/ci.yml) run the [Node tests](tests), production build and dependency audit on pushes and pull requests to `main`. Run `npm test`, `npm run build` and `npm audit` locally before publishing changes.
