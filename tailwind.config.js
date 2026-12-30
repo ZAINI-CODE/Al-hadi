@@ -5,8 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Design system from the brief — these map onto Tailwind's own
-        // gray-900/800/700, kept as named aliases for readability in JSX.
+        // Shared dashboard colors for panels, backgrounds and outlines.
         surface: '#111827',       // app background
         'surface-card': '#1F2937', // card background
         'surface-border': '#374151' // borders
@@ -20,4 +19,4 @@ export default {
     }
   },
   plugins: []
-}
+};
