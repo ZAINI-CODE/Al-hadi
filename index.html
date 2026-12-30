@@ -3,29 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Al Hadi Farmhouse | Facilities, Pricing and Availability</title>
-  <meta name="description" content="Explore Al Hadi Farmhouse, view the facilities and check available dates and time slots for your event." />
-  <meta property="og:title" content="Al Hadi Farmhouse" />
-  <meta property="og:description" content="Plan your visit and check available dates and time slots for your event." />
+  <title>Fun_Farmhouses | Explore farmhouses</title>
+  <meta name="description" content="Compare farmhouse prices, guest capacity and facilities, browse photos and video tours, and enquire on WhatsApp." />
+  <meta property="og:title" content="Fun_Farmhouses" />
+  <meta property="og:description" content="Find a farmhouse for your next gathering. Compare prices and explore the grounds." />
+  <meta property="og:url" content="https://fun-farmhouses.vercel.app/" />
   <meta property="og:type" content="website" />
 
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#13553f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Al Hadi Farmhouse" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
-  <link rel="shortcut icon" href="/icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Fun_Farmhouses" />
+  <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+  <style>
+    .ff-loading{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:14px;font:24px Georgia,serif;color:#154d3e;background:#faf8f0}
+    .ff-loading img{width:58px;animation:bloom 1s ease-in-out infinite alternate}
+    @keyframes bloom{from{opacity:.6;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.ff-loading img{animation:none}}
+  </style>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body class="bg-surface text-gray-100">
-  <div id="root"></div>
+  <div id="root"><div class="ff-loading" style="min-height:100vh" role="status"><img src="/mark.svg" alt="" />Fun_Farmhouses<noscript>Please enable JavaScript to explore farmhouses.</noscript></div></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
