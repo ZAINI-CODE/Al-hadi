@@ -22,24 +22,36 @@ export default function Backup() {
 
   const handleImportClick = () => fileRef.current?.click();
 
-  const handleImportFile = (e) => {
+  const [pendingRestore, setPendingRestore] = useState(null);
+
+  const handleImportFile = async (e) => {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (evt) => {
-      try {
-        const data = JSON.parse(evt.target.result);
-        if (!Array.isArray(data)) throw new Error('Invalid format');
-        setBusy('import');
-        await importBookings(data);
-        pushToast(`Restored ${data.length} booking${data.length === 1 ? '' : 's'} from backup.`);
-      } catch (err) {
-        pushToast(err.message === 'Invalid format' ? 'That file could not be read as a backup.' : (err.message || 'Restore failed.'), 'error');
-      }
+    setBusy('read');
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data) || !data.length) throw new Error();
+      setPendingRestore(data);
+    } catch {
+      pushToast('Select a valid, non-empty booking backup.', 'error');
+    } finally {
       setBusy('');
-      e.target.value = '';
-    };
-    reader.readAsText(file);
+    }
+  };
+
+  const handleRestore = async () => {
+    const records = pendingRestore;
+    setPendingRestore(null);
+    setBusy('import');
+    try {
+      await importBookings(records);
+      pushToast(`Restored ${records.length} booking${records.length === 1 ? '' : 's'}.`);
+    } catch (err) {
+      pushToast(err.message || 'Restore failed.', 'error');
+    } finally {
+      setBusy('');
+    }
   };
 
   const handleClear = async () => {
@@ -87,7 +99,7 @@ export default function Backup() {
           </button>
           <button
             onClick={handleImportClick}
-            disabled={busy === 'import'}
+            disabled={!!busy}
             className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface border border-surface-border text-gray-200 hover:border-emerald-500/30 disabled:opacity-50 text-sm font-medium"
           >
             <FiUploadCloud size={16} /> {busy === 'import' ? 'Restoring…' : 'Import / Restore Backup'}
@@ -104,18 +116,27 @@ export default function Backup() {
         </p>
         <button
           onClick={() => setConfirmClear(true)}
-          disabled={busy === 'clear'}
+          disabled={!!busy}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-800 text-red-400 hover:bg-red-950/40 disabled:opacity-50 text-sm font-medium"
         >
-          <FiTrash2 size={15} /> Clear All Data
+          <FiTrash2 size={15} /> Clear All Bookings
         </button>
       </div>
+
+      <ConfirmDialog
+        open={!!pendingRestore}
+        title="Replace all bookings?"
+        message={`This replaces the shared booking list with ${pendingRestore?.length} records from the file. Export the current list first if you need a copy.`}
+        confirmLabel="Replace bookings"
+        onConfirm={handleRestore}
+        onCancel={() => setPendingRestore(null)}
+      />
 
       <ConfirmDialog
         open={confirmClear}
         title="Clear all bookings?"
         message="This permanently deletes every booking in the shared database. This can't be undone."
-        confirmLabel="Clear all data"
+        confirmLabel="Clear all bookings"
         onConfirm={handleClear}
         onCancel={() => setConfirmClear(false)}
       />

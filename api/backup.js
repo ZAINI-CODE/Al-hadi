@@ -5,13 +5,15 @@
 // from GET /api/bookings, and the frontend turns that into a downloadable
 // file client-side.
 import { requireAdmin } from './_lib/auth.js';
+import { validateBackup } from './_lib/bookings-logic.js';
 import { saveBookingsList } from './_lib/kv.js';
 
 async function handler(req, res) {
   if (req.method === 'POST') {
     const { bookings } = req.body || {};
-    if (!Array.isArray(bookings)) {
-      res.status(400).json({ error: 'Expected { bookings: [...] }' });
+    const error = validateBackup(bookings);
+    if (error) {
+      res.status(400).json({ error });
       return;
     }
     await saveBookingsList(bookings);

@@ -34,18 +34,57 @@ export function findConflict(bookings, { date, slot, excludeId }) {
   return bookings.find((b) => b.id !== excludeId && b.date === date && b.slot === slot);
 }
 
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateBookingPayload(payload) {
-  const required = ['customerName', 'phone', 'date', 'slot', 'guests', 'total'];
-  for (const field of required) {
-    if (payload[field] === undefined || payload[field] === null || payload[field] === '') {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return 'Invalid booking.';
+  for (const field of ['customerName', 'phone']) {
+    if (typeof payload[field] !== 'string' || !payload[field].trim()) {
       return `Missing required field: ${field}`;
     }
   }
-  if (!TIME_SLOTS[payload.slot] && payload.slot !== CUSTOM_SLOT_KEY) {
-    return `Invalid time slot: ${payload.slot}`;
+  for (const field of ['address', 'eventType', 'notes']) {
+    if (payload[field] != null && typeof payload[field] !== 'string') return `Invalid ${field}.`;
   }
-  if (payload.slot === CUSTOM_SLOT_KEY && (!payload.customStart || !payload.customEnd)) {
-    return 'Custom time slot needs both a start and end time.';
+  if (!validDate(payload.date)) return 'Choose a valid booking date.';
+  if (payload.slot === CUSTOM_SLOT_KEY) {
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (![payload.customStart, payload.customEnd].every((v) => typeof v === 'string' && time.test(v))) {
+      return 'Custom time slot needs both a start and end time.';
+    }
+  } else if (typeof payload.slot !== 'string' || !Object.hasOwn(TIME_SLOTS, payload.slot)) {
+    return 'Invalid time slot.';
+  }
+  if (!Number.isSafeInteger(payload.guests) || payload.guests < 1) return 'Enter a positive guest count.';
+  if (![payload.total, payload.advance ?? 0].every((v) => Number.isFinite(v) && v >= 0)) {
+    return 'Enter valid non-negative payment amounts.';
+  }
+  return null;
+}
+
+// Reject the entire file before replacing any records. Clearing uses a separate action.
+export function validateBackup(bookings) {
+  if (!Array.isArray(bookings) || bookings.length === 0) return 'Select a non-empty bookings backup.';
+  const ids = new Set();
+  const slots = new Set();
+  for (const [index, record] of bookings.entries()) {
+    const error = validateBookingPayload(record);
+    if (error) return `Booking ${index + 1}: ${error}`;
+    if (typeof record.id !== 'string' || !/^AHF-\d{4}-\d+$/.test(record.id) || ids.has(record.id)) {
+      return `Booking ${index + 1} has a missing, invalid or duplicate ID.`;
+    }
+    const slot = record.date + '/' + record.slot;
+    if (slots.has(slot)) return `Booking ${index + 1} duplicates a date and slot.`;
+    if (!Number.isFinite(record.createdAt) || record.createdAt <= 0 ||
+        record.remaining !== Math.max(record.total - (record.advance ?? 0), 0)) {
+      return `Booking ${index + 1} has an invalid timestamp or balance.`;
+    }
+    ids.add(record.id);
+    slots.add(slot);
   }
   return null;
 }
