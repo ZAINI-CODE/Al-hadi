@@ -1,5 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
+import { publicPageView } from './services/analytics';
 import { DataProvider } from './context/DataContext';
 
 // Layouts load eagerly — they're tiny and every route needs one of them.
@@ -78,6 +80,9 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        {import.meta.env.PROD && import.meta.env.VITE_ENABLE_ANALYTICS === 'true' && (
+          <Analytics beforeSend={publicPageView} />
+        )}
       </BrowserRouter>
     </DataProvider>
   );
