@@ -7,6 +7,7 @@ import { formatMoney, todayStr } from '../utils/format';
 import PremiumDatePicker from './PremiumDatePicker';
 
 const emptyForm = {
+  farmId: '',
   customerName: '',
   phone: '',
   address: '',
@@ -22,7 +23,7 @@ const emptyForm = {
 };
 
 export default function BookingForm({ existingBooking }) {
-  const { addOrUpdateBooking, checkConflict, pushToast } = useData();
+  const { settings, addOrUpdateBooking, checkConflict, pushToast } = useData();
   const navigate = useNavigate();
   const isEditing = !!existingBooking;
 
@@ -33,6 +34,7 @@ export default function BookingForm({ existingBooking }) {
   useEffect(() => {
     if (existingBooking) {
       setForm({
+        farmId: existingBooking.farmId || 'al-hadi',
         customerName: existingBooking.customerName || '',
         phone: existingBooking.phone || '',
         address: existingBooking.address || '',
@@ -52,7 +54,7 @@ export default function BookingForm({ existingBooking }) {
   const update = (field) => (e) => {
     const value = e.target.value;
     setForm((f) => ({ ...f, [field]: value }));
-    if (['date', 'slot'].includes(field)) setConflictError('');
+    if (['farmId', 'date', 'slot'].includes(field)) setConflictError('');
   };
 
   const setDate = (dateStr) => {
@@ -64,7 +66,7 @@ export default function BookingForm({ existingBooking }) {
   const remaining = Math.max((Number(form.total) || 0) - (Number(form.advance) || 0), 0);
 
   const clientSideValidate = () => {
-    if (!form.customerName.trim() || !form.phone.trim() || !form.date || !form.slot || !form.guests || !form.total) {
+    if (!form.farmId || !form.customerName.trim() || !form.phone.trim() || !form.date || !form.slot || !form.guests || !form.total) {
       pushToast('Please fill in all required fields.', 'error');
       return false;
     }
@@ -73,9 +75,9 @@ export default function BookingForm({ existingBooking }) {
       return false;
     }
     // Instant local feedback — the server re-checks this authoritatively.
-    const conflict = checkConflict({ date: form.date, slot: form.slot, excludeId: existingBooking?.id });
+    const conflict = checkConflict({ farmId: form.farmId, date: form.date, slot: form.slot, excludeId: existingBooking?.id });
     if (conflict) {
-      setConflictError('Al Hadi Farmhouse is already booked for this date and time slot.');
+      setConflictError('This farmhouse is already booked for this date and time slot.');
       return false;
     }
     return true;
@@ -87,6 +89,7 @@ export default function BookingForm({ existingBooking }) {
     setSaving(true);
     const payload = {
       ...(isEditing ? { id: existingBooking.id } : {}),
+      farmId: form.farmId,
       customerName: form.customerName.trim(),
       phone: form.phone.trim(),
       address: form.address.trim(),
@@ -123,6 +126,11 @@ export default function BookingForm({ existingBooking }) {
         </div>
       )}
 
+      <SectionLabel>Farmhouse</SectionLabel>
+      <select aria-label="Farmhouse" className={inputClass + ' mb-6'} value={form.farmId} onChange={update('farmId')} required>
+        <option value="">Select farmhouse</option>
+        {settings.farms.map(f => <option key={f.id} value={f.id}>{f.name}{f.example ? ' (example)' : ''}{!f.listed ? ' (hidden)' : ''}</option>)}
+      </select>
       <SectionLabel>Guest Details</SectionLabel>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <Field label="Customer Name" required>
