@@ -30,8 +30,8 @@ export function generateBookingId(existingBookings) {
 // admins should sanity-check the calendar for that day before confirming a
 // custom-time booking. Doing full interval-overlap detection was left out
 // to keep this simple; worth revisiting if Custom bookings become common.
-export function findConflict(bookings, { date, slot, excludeId }) {
-  return bookings.find((b) => b.id !== excludeId && b.date === date && b.slot === slot);
+export function findConflict(bookings, { date, slot, excludeId, farmId = 'al-hadi' }) {
+  return bookings.find((b) => b.id !== excludeId && (b.farmId || 'al-hadi') === farmId && b.date === date && b.slot === slot);
 }
 
 function validDate(value) {
@@ -50,6 +50,7 @@ export function validateBookingPayload(payload) {
   for (const field of ['address', 'eventType', 'notes']) {
     if (payload[field] != null && typeof payload[field] !== 'string') return `Invalid ${field}.`;
   }
+  if (payload.farmId !== undefined && (typeof payload.farmId !== 'string' || !/^[a-z0-9-]{1,60}$/.test(payload.farmId))) return 'Invalid venue.';
   if (!validDate(payload.date)) return 'Choose a valid booking date.';
   if (payload.slot === CUSTOM_SLOT_KEY) {
     const time = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -77,8 +78,8 @@ export function validateBackup(bookings) {
     if (typeof record.id !== 'string' || !/^AHF-\d{4}-\d+$/.test(record.id) || ids.has(record.id)) {
       return `Booking ${index + 1} has a missing, invalid or duplicate ID.`;
     }
-    const slot = record.date + '/' + record.slot;
-    if (slots.has(slot)) return `Booking ${index + 1} duplicates a date and slot.`;
+    const slot = (record.farmId || 'al-hadi') + '/' + record.date + '/' + record.slot;
+    if (slots.has(slot)) return `Booking ${index + 1} duplicates a venue, date and slot.`;
     if (!Number.isFinite(record.createdAt) || record.createdAt <= 0 ||
         record.remaining !== Math.max(record.total - (record.advance ?? 0), 0)) {
       return `Booking ${index + 1} has an invalid timestamp or balance.`;
@@ -94,6 +95,7 @@ export function buildBookingRecord(payload, { id, createdAt, businessName }) {
   const advance = Number(payload.advance) || 0;
   return {
     id,
+    farmId: payload.farmId || 'al-hadi',
     farmName: businessName,
     customerName: String(payload.customerName).trim(),
     phone: String(payload.phone).trim(),
@@ -110,10 +112,4 @@ export function buildBookingRecord(payload, { id, createdAt, businessName }) {
     notes: (payload.notes || '').trim(),
     createdAt: createdAt || Date.now()
   };
-}
-
-// The public availability endpoint must never leak names, phones, or money —
-// this is the one function allowed to shape a "public view" of a booking.
-export function toPublicAvailability(booking) {
-  return { date: booking.date, slot: booking.slot };
 }
