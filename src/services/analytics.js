@@ -1,4 +1,4 @@
-const publicPages = new Set(['/', '/gallery', '/facilities', '/pricing', '/location', '/availability']);
+const guestPage = /^\/(?:farmhouses\/[a-z0-9-]+)?$/;
 
 // Allow only known guest page views. Omit query strings, fragments and booking URLs.
 export function publicPageView(event) {
@@ -9,6 +9,6 @@ export function publicPageView(event) {
   } catch {
     return null;
   }
-  if (!publicPages.has(url.pathname)) return null;
+  if (!guestPage.test(url.pathname)) return null;
   return { ...event, url: url.origin + url.pathname };
 }
