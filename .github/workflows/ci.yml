@@ -23,7 +23,7 @@ jobs:
           package-manager-cache: false
       - name: Preview dependency updates without changing the repository
         run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund html2pdf.js@0.14 react-router-dom@6 @vercel/analytics@2.0.1
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund html2pdf.js@0.14 react-router-dom@7 @vercel/analytics@2.0.1
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-dev vite@8 @vitejs/plugin-react@6
           npm update --package-lock-only --ignore-scripts --no-audit --no-fund dompurify jspdf source-map-js postcss-selector-parser
           git diff --no-color -- package.json package-lock.json
