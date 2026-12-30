@@ -1,38 +1,6 @@
-// services/constants.js
-//
-// Client-safe constants shared across components/pages. Actual data
-// (bookings, settings) now lives on the server — see services/api.js.
-
-export const BUSINESS_NAME = 'AL HADI FARMHOUSE';
-
+export const BUSINESS_NAME = 'Fun_Farmhouses';
 export const DEFAULT_SETTINGS = {
-  businessName: BUSINESS_NAME,
-  logo: '',
-  heroImage: '', // the big homepage banner photo — separate from the gallery
-  phone: '',
-  whatsapp: '',
-  address: '',
-  defaultNote:
-    'Illegal activities are strictly prohibited. Any damage caused to the property will be the customer\u2019s responsibility. Remaining payment must be cleared within 30 minutes of check-in or on the booking day before occupying the farmhouse.',
-  facilities: [
-    'Swimming Pool',
-    'Fully Air Conditioned',
-    'Main Hall',
-    'Bedrooms with Attached Bath',
-    'Kitchen',
-    'Spacious Lawn',
-    'BBQ Setup',
-    'Parking',
-    'Washrooms'
-  ],
-  gallery: [], // photos: [{ id, src, caption }]
-  galleryVideos: [], // videos: [{ id, src, caption }]
-  heroTagline: 'A premium event venue & swimming pool for your celebrations.',
-  pricing: {
-    morning: '',
-    weekday: '',
-    weekend: ''
-  }
+  businessName: BUSINESS_NAME, logo: '', whatsapp: '', phone: '', defaultNote: '', farms: []
 };
 
 // Fixed slots with a known timing. "Custom" is handled separately — it has
@@ -53,9 +21,7 @@ export function slotTimingLabel(booking) {
   return TIME_SLOTS[booking.slot]?.timing || '';
 }
 
-// A single farmhouse only needs to know *what kind* of event is happening,
-// not *which* property. Categories match what's actually booked at a
-// Pakistani farmhouse venue rather than generic corporate-event defaults.
+// Reservation categories shared across the directory.
 export const EVENT_TYPES = [
   'Mehndi',
   'Barat',
