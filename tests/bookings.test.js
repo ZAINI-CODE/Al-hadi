@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildBookingRecord, findConflict, generateBookingId, toPublicAvailability,
+  buildBookingRecord, findConflict, generateBookingId,
   validateBackup, validateBookingPayload
 } from '../api/_lib/bookings-logic.js';
 
@@ -13,8 +13,14 @@ const record = buildBookingRecord(payload, {
   id: 'AHF-2027-001', createdAt: 1770000000000, businessName: 'Test Venue'
 });
 
-test('public availability only contains date and slot', () => {
-  assert.deepEqual(toPublicAvailability(record), { date: payload.date, slot: 'Morning' });
+test('the same slot can be held at two different venues', () => {
+  const second = { ...record, id: 'AHF-2027-002', farmId: 'mango-grove' };
+  const legacy = { ...record };
+  delete legacy.farmId;
+  assert.equal(findConflict([legacy], second), undefined);
+  assert.equal(findConflict([legacy], record), legacy);
+  assert.equal(validateBackup([legacy, second]), null);
+  assert.ok(validateBackup([legacy, { ...second, farmId: 'al-hadi' }]));
 });
 
 test('booking totals and annual sequence are calculated on the server', () => {
