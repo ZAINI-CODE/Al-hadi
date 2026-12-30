@@ -6,7 +6,7 @@
 // file client-side.
 import { requireAdmin } from './_lib/auth.js';
 import { validateBackup } from './_lib/bookings-logic.js';
-import { saveBookingsList } from './_lib/kv.js';
+import { getSettings, saveBookingsList } from './_lib/kv.js';
 
 async function handler(req, res) {
   if (req.method === 'POST') {
@@ -15,6 +15,10 @@ async function handler(req, res) {
     if (error) {
       res.status(400).json({ error });
       return;
+    }
+    const { farms } = await getSettings();
+    if (bookings.some(row => !farms.some(f => f.id === (row.farmId || 'al-hadi')))) {
+      return res.status(400).json({ error: 'A backup entry belongs to an unknown farmhouse.' });
     }
     await saveBookingsList(bookings);
     res.status(200).json({ ok: true, count: bookings.length });
