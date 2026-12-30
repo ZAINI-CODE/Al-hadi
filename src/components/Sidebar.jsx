@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   FiGrid,
+  FiHome,
+  FiMessageSquare,
   FiList,
   FiPlusCircle,
   FiSettings,
@@ -17,7 +19,9 @@ const links = [
   { to: '/admin', label: 'Dashboard', icon: FiGrid, end: true },
   { to: '/admin/bookings', label: 'Bookings', icon: FiList },
   { to: '/admin/bookings/new', label: 'Add Booking', icon: FiPlusCircle },
-  { to: '/admin/settings', label: 'Settings', icon: FiSettings },
+  { to: '/admin/farmhouses', label: 'Farmhouses', icon: FiHome },
+  { to: '/admin/feedback', label: 'Guest Feedback', icon: FiMessageSquare },
+  { to: '/admin/settings', label: 'Contact & Settings', icon: FiSettings },
   { to: '/admin/backup', label: 'Backup', icon: FiDatabase }
 ];
 
@@ -46,7 +50,7 @@ export default function Sidebar({ open, onClose }) {
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 h-screen w-72 bg-surface-card border-r border-surface-border
+        className={`fixed lg:sticky top-0 left-0 h-screen w-72 overflow-y-auto bg-surface-card border-r border-surface-border
         flex flex-col z-50 transition-transform duration-200 print:hidden
         ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
@@ -55,7 +59,7 @@ export default function Sidebar({ open, onClose }) {
             <Logo size={42} rounded="rounded-xl" />
             <div className="min-w-0">
               <div className="font-bold text-sm truncate text-white">
-                {settings.businessName || 'AL HADI FARMHOUSE'}
+                {settings.businessName || 'Fun_Farmhouses'}
               </div>
               <div className="text-[10px] uppercase tracking-wider text-gray-500">
                 Booking Admin
@@ -64,6 +68,7 @@ export default function Sidebar({ open, onClose }) {
           </div>
           <button
             onClick={onClose}
+            aria-label="Close menu"
             className="lg:hidden w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-gray-400 hover:text-white"
           >
             <FiX size={16} />
@@ -91,7 +96,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="flex-1 overflow-y-auto px-3 py-4">
+        <div className="flex-1 min-h-64 px-3 py-4">
           <div className="px-2 mb-2 text-[10px] uppercase tracking-wider text-gray-500 font-semibold">
             Booking Calendar
           </div>
