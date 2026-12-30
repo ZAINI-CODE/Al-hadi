@@ -4,7 +4,8 @@ import { useData } from '../context/DataContext';
 import Logo from '../components/Logo';
 import { resizeImageFile } from '../utils/image';
 
-const MAX_VIDEO_MB = 15;
+const MAX_VIDEO_MB = 3;
+const MAX_SETTINGS_BYTES = 4_400_000;
 const MAX_VIDEOS = 4;
 
 export default function Settings() {
@@ -134,10 +135,14 @@ export default function Settings() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (new Blob([JSON.stringify(form)]).size > MAX_SETTINGS_BYTES) {
+      pushToast('Settings exceed 4.4 MB with encoded media. Remove or compress a photo or clip.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       await updateSettings(form);
-      pushToast('Settings saved — the public site updates immediately.');
+      pushToast('Settings saved. Public pages may take a few minutes to refresh.');
     } catch (err) {
       pushToast(err.message || 'Could not save settings.', 'error');
     }
@@ -357,9 +362,8 @@ export default function Settings() {
         <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-card">
           <SectionLabel>Gallery Videos</SectionLabel>
           <p className="text-xs text-gray-500 mb-4">
-            Short clips only — keep each under {MAX_VIDEO_MB}MB, up to {MAX_VIDEOS} videos. Videos take up a lot of
-            storage compared to photos, so bigger walkthrough videos are best hosted on YouTube/Instagram and linked
-            instead.
+            Use up to {MAX_VIDEOS} short clips, each up to {MAX_VIDEO_MB} MB. The total settings file,
+            including encoded videos and photos, must fit within 4.4 MB.
           </p>
 
           <button
