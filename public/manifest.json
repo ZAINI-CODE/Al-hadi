@@ -1,18 +1,18 @@
 {
-  "name": "AL HADI FARMHOUSE — Booking Admin",
-  "short_name": "Al Hadi Farmhouse",
-  "description": "Admin booking management system for Al Hadi Farmhouse — bookings, confirmation slips and backups. Live data requires a connection.",
-  "id": "/admin",
-  "lang": "en",
-  "start_url": "/admin",
+  "name": "Fun_Farmhouses",
+  "short_name": "Fun_Farmhouses",
+  "description": "Compare farmhouse prices, facilities and photos.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#111827",
-  "theme_color": "#111827",
+  "background_color": "#faf8f0",
+  "theme_color": "#13553f",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/mark.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
   ]
 }
