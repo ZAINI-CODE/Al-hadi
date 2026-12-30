@@ -18,6 +18,7 @@ export default function Dashboard() {
   const totalRevenue = bookings.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
   const pendingPayments = bookings.reduce((sum, b) => sum + (Number(b.remaining) || 0), 0);
 
+  const collected = bookings.reduce((sum, booking) => sum + Number(booking.advance || 0), 0);
   const recent = [...bookings].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
 
   const handleExport = () => {
@@ -35,7 +36,7 @@ export default function Dashboard() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">{settings.businessName || 'AL HADI FARMHOUSE'} — Dashboard</h1>
+          <h1 className="text-2xl font-bold text-white">{settings.businessName || 'Fun_Farmhouses'} — Dashboard</h1>
           <p className="text-sm text-gray-400 mt-1">
             {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
@@ -51,22 +52,20 @@ export default function Dashboard() {
 
       <InstallBanner />
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
         <StatCard icon={FiList} label="Total Bookings" value={bookings.length} accent="emerald" />
         <StatCard icon={FiClock} label="Today's Bookings" value={todaysBookings.length} accent="sky" />
         <StatCard icon={FiCalendar} label="Upcoming (7 days)" value={upcomingBookings.length} accent="amber" />
-        <StatCard icon={FiTrendingUp} label="Total Revenue" value={formatMoney(totalRevenue)} accent="emerald" />
+        <StatCard icon={FiTrendingUp} label="Booking Value" value={formatMoney(totalRevenue)} accent="emerald" />
+        <StatCard icon={FiTrendingUp} label="Payments Received" value={formatMoney(collected)} accent="emerald" />
         <StatCard icon={FiAlertCircle} label="Pending Payments" value={formatMoney(pendingPayments)} accent="rose" />
       </div>
 
-      {/* Quick actions */}
       <div className="flex flex-wrap gap-3 mb-8">
-        <Link
-          to="/admin/bookings/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-sm text-gray-200 hover:border-emerald-500/30"
-        >
-          <FiPlusCircle size={15} className="text-emerald-400" /> Add Booking
+        <Link to="/admin/farmhouses" className="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm">
+          Manage farmhouses · {settings.farms.filter(f => f.listed).length} visible
         </Link>
+        <Link to="/admin/feedback" className="px-4 py-2.5 rounded-xl border border-surface-border text-sm">Review feedback</Link>
         <button
           onClick={handleExport}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-sm text-gray-200 hover:border-emerald-500/30"
