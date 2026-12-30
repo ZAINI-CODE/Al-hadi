@@ -36,7 +36,7 @@ export default function AdminLogin() {
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-6">
           <Logo settings={settings} size={56} rounded="rounded-2xl" className="mb-3" />
-          <div className="text-white font-bold text-lg text-center">{settings.businessName || 'AL HADI FARMHOUSE'}</div>
+          <div className="text-white font-bold text-lg text-center">{settings.businessName || 'Fun_Farmhouses'}</div>
           <div className="text-xs text-gray-500 uppercase tracking-wider mt-1">Admin Login</div>
         </div>
 
@@ -46,11 +46,11 @@ export default function AdminLogin() {
               {error}
             </div>
           )}
-          <label className="text-xs font-medium text-gray-300 mb-1.5 flex items-center gap-1.5">
+          <label htmlFor="admin-password" className="text-xs font-medium text-gray-300 mb-1.5 flex items-center gap-1.5">
             <FiLock size={12} /> Admin Password
           </label>
           <input
-            type="password"
+            id="admin-password" autoComplete="current-password" type="password"
             autoFocus
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -67,8 +67,8 @@ export default function AdminLogin() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-gray-600 mt-5">
-          This area is for Al Hadi Farmhouse staff only.
+        <p className="text-center text-xs text-gray-400 mt-5">
+          This area is for Fun_Farmhouses staff only.
         </p>
       </div>
     </div>
