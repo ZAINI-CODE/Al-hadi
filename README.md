@@ -1,147 +1,122 @@
-# AL HADI FARMHOUSE — Booking Website & Admin
+<p align="center">
+  <img src="public/icons/icon-192.png" width="84" height="84" alt="Al Hadi Farmhouse monogram">
+</p>
 
-A public website for Al Hadi Farmhouse — photo gallery, facilities, location, and a **live availability checker** anyone can use — paired with a password-protected admin area for managing bookings. Built with React, Vite, and Tailwind CSS on the frontend, with small Vercel Serverless Functions and a Redis database (via Vercel's Marketplace/Upstash) on the backend.
+# Al Hadi Farmhouse
 
-## Why this isn't LocalStorage-only anymore
+[![Project checks](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml)
 
-The previous version of this app kept all data in the browser's LocalStorage, which only that one browser can see. That's fine for an admin-only tool, but it can't power a *public* "is this date free?" checker — every visitor's browser has its own separate, empty LocalStorage. So bookings now live in a small shared Redis database, reachable through a few serverless API routes:
+Al Hadi Farmhouse is a booking website for a single event venue. Guests can compare rates, see the facilities and check dates before contacting the team on WhatsApp. Staff confirm each reservation in a private dashboard, record payments and issue a printable confirmation slip.
 
-- **Public** visitors can only ever see `/api/availability` and `/api/settings` (GET) — which date+slot combinations are booked, plus business info like the logo, facilities, and gallery. **Never** names, phone numbers, or payment amounts.
-- **Admin** routes (`/api/bookings`, `/api/backup`, and writing to `/api/settings`) require a valid login session and return/accept full booking detail.
+[Set up the project](#set-up-the-project) · [Recover existing data](#recover-existing-data) · [Booking rules](#booking-rules) · [Deployment](#deployment)
 
-## Features
+## What the app does
 
-### Public website
-- **Home** — hero section, facilities preview, gallery preview, location teaser.
-- **Gallery** — full photo grid (photos are uploaded by the admin in Settings).
-- **Facilities** — everything included with a booking, with icons.
-- **Location** — address, phone/WhatsApp, and a "Open in Google Maps" link built from the address.
-- **Check Availability** — pick a date, see Morning / Evening / Night marked Free or Booked, then message the business on WhatsApp to lock it in. No payment or customer information is ever shown publicly.
+| Area | What you can do |
+| --- | --- |
+| Public website | Explore the gallery, videos, facilities, location and PKR rates for mornings, weekdays and weekends. |
+| Availability | Select a date, review occupied slots and start a WhatsApp inquiry. Staff confirm the booking separately. |
+| Dashboard | See today's bookings, the next seven days, recent records, total booking value and pending payments. |
+| Reservations | Search and filter bookings, assign a time slot, record the event and guest count, and track the advance and balance. |
+| Confirmation slips | Print, download a PDF or share a file on supported devices. |
+| Settings and backup | Update public information and media, export booking records, or restore a validated backup. |
 
-### Admin (password-protected, under `/admin`)
-- **Dashboard** — today's/upcoming bookings, total revenue, pending payments, recent activity, quick actions.
-- **Booking calendar** in the sidebar — dot-marks any date with a booking, click to jump to a filtered list.
-- **Full booking CRUD** — auto-generated Booking ID (`AHF-2026-001`), fixed time slots (Morning 10 AM–4 PM, Evening 5 PM–11 PM, Night 1 AM–6 AM) with automatic timing display, Event Type (Birthday, Family Gathering, Pool Party, etc. — there's no "Farm Name" field since this is a single-property business), search & filters.
-- **Double-booking protection** — same date + slot can't be booked twice, checked both instantly in the UI and authoritatively on the server.
-- **Booking slip** — premium dark single-page confirmation slip with Print / Download PDF / Share (WhatsApp/Email via the native share sheet).
-- **Settings** — logo, business name, tagline, contact info, **Facilities list**, and **Gallery** (multi-photo upload — resized automatically before it's stored) — all of which feed the public site live.
-- **Backup** — export/import a `bookings.json` file, or clear all data.
-- **Installable PWA** — installing (via the browser's install prompt) opens straight to the admin dashboard.
+The public site takes inquiries. It does not reserve a slot or charge a card. The dashboard's revenue figure adds up booking totals, including amounts still owed.
 
-## Technology Stack
+## Set up the project
 
-- React 18 + Vite, Tailwind CSS, React Router v6, Framer Motion, React Icons
-- html2pdf.js (PDF export, dynamically imported)
-- **Vercel Serverless Functions** (`/api`) — plain Node, no Express, no separate backend process
-- **Redis database** — via Vercel's Marketplace (Upstash), using `@upstash/redis`
-- Cookie-based admin session (HMAC-signed, no third-party auth service)
+Use **Node.js 24**, npm and Git. From an existing checkout, start with `npm ci`.
 
-## Project Structure
-
-```
-api/
-  _lib/
-    kv.js               The only file that talks to the database
-    auth.js             Signed-cookie session helpers (login/logout/check)
-    bookings-logic.js   Pure business logic (ID gen, conflict check, validation)
-  login.js  logout.js  me.js       Auth endpoints
-  bookings.js                      Admin CRUD (GET/POST/PUT/DELETE)
-  backup.js                        Admin restore/clear
-  settings.js                      GET public, PUT admin-only
-  availability.js                  GET public — date+slot only, no PII
-src/
-  layouts/
-    PublicLayout.jsx     Public site header/footer/nav
-    AdminLayout.jsx       Admin sidebar/topbar shell
-  pages/
-    public/               Home, Gallery, Facilities, Location, Availability
-    (admin pages at top level: Dashboard, Bookings, Settings, ...)
-  components/            Reusable UI, including RequireAdmin (route guard)
-  context/DataContext.jsx  App state — calls services/api.js, never fetch() directly
-  services/
-    api.js               The only file that calls the backend
-    constants.js          Client-safe constants (time slots, event types, defaults)
-  utils/                 Formatting, image resizing, facility-icon mapping
-public/
-  manifest.json  sw.js  icons/
-```
-
-## Environment Variables
-
-Set these in your Vercel project (**Settings → Environment Variables**) — never commit them:
-
-| Variable | Purpose |
-|---|---|
-| `ADMIN_PASSWORD` | The password for `/admin/login`. Pick something strong — this protects customer names, phone numbers, and payment amounts. |
-| `ADMIN_SESSION_SECRET` | A long random string used to sign the login session cookie. Generate one with `openssl rand -hex 32` (or any long random string) — it doesn't need to be memorable, just secret. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Injected **automatically** when you connect a Redis database to the project (see below) — you don't set these by hand. |
-
-## One-Time Setup: Database (Redis via Vercel Marketplace)
-
-Vercel's standalone "KV" product has been folded into its Marketplace, provisioned through Upstash — same underlying Redis database, just a different button.
-
-1. In your Vercel project, go to the **Storage** tab.
-2. Click **Upstash** ("Serverless DB (Redis, Vector, Queue, Search)").
-3. Choose **let Vercel manage it** (simplest — no separate Upstash account needed), then pick **Redis** as the product.
-4. Name the database, pick a region, create it.
-5. When asked which project to connect it to, select this project. Check all three environments (Production, Preview, Development). **Leave "Custom Prefix" blank** — the code expects the default `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` names exactly.
-6. Redeploy (Deployments tab → ⋯ on the latest deployment → Redeploy) so the new environment variables take effect.
-
-## Local Development
-
-Requires Node.js 18+ and the [Vercel CLI](https://vercel.com/docs/cli) (`npm i -g vercel`).
-
-**Important:** plain `npm run dev` (Vite) only serves the frontend — it can't run the `/api` serverless functions, so login, bookings, and availability won't work that way. For full local development:
-
-```bash
-npm install
-vercel link        # first time only — connects this folder to your Vercel project
-vercel env pull .env.local   # pulls ADMIN_PASSWORD, KV_* vars etc. from Vercel
-vercel dev          # runs both the frontend AND the /api functions locally
-```
-
-If you just want to work on the public site's static layout/design without touching data, `npm run dev` (plain Vite) is fine — the public pages will simply show empty/placeholder state without a working `/api`.
-
-## Production Build
-
-```bash
+```sh
+git clone https://github.com/ZAINI-CODE/Al-hadi.git
+cd Al-hadi
+npm ci
+npm test
 npm run build
 ```
 
-Outputs a static frontend to `dist/`. The `/api` functions aren't part of this build — Vercel deploys them separately as serverless functions.
+The tests use sample records and require no Redis credentials. The production frontend goes to `dist/`. Run `npm run dev` for layout work or `npm run preview` to view the built frontend. Both commands serve the frontend only.
 
-## Deploying to Vercel
+### Run the site and API together
 
-1. Push this project to a GitHub repository.
-2. In Vercel: **Add New → Project → Import** your repository.
-3. Framework should auto-detect as **Vite**. Build command `npm run build`, output directory `dist` (already set in `vercel.json`).
-4. Add the environment variables above (`ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`) before or after the first deploy.
-5. Attach a Redis database as described above.
-6. Deploy. The site is now live at your Vercel URL, always on — the public pages and availability checker work for any visitor, and `/admin` is behind your password.
+1. In Vercel, select the existing project or configure a development project. Use a separate Upstash Redis database for development. Check which database is attached before changing any records.
+2. Configure the **Development** variables below. [`.env.example`](.env.example) lists the names without credentials.
+3. From the project directory, run the following commands. Choose the correct team and existing project when linking.
 
-`vercel.json` rewrites all non-`/api` routes to `index.html` (so React Router handles client-side navigation) while leaving `/api/*` alone so the serverless functions actually run.
+```sh
+npx vercel login
+npx vercel link
+npx vercel dev
+```
 
-## Uploading Real Photos & Facilities
+Open the local URL printed by the CLI. Visit `/availability` to check the public API and `/admin/login` to sign in. Use the [Vercel CLI guide](https://vercel.com/docs/cli/dev) for local development options.
 
-Log in at `/admin/login`, go to **Settings**:
-- **Logo** — used in the header, footer, admin sidebar, and booking slip.
-- **Gallery** — upload as many real photos as you like (resized automatically to keep the database small); add an optional caption to each. They appear on the public Home and Gallery pages immediately after saving.
-- **Facilities** — add/remove items freely; each gets a matching icon automatically based on its name (e.g. "Swimming Pool" gets a pool icon).
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_PASSWORD` | Strong, unique password for the shared staff login |
+| `ADMIN_SESSION_SECRET` | Independent random secret used to sign the seven-day session cookie |
+| `UPSTASH_REDIS_REST_URL` | REST endpoint of the selected Redis database |
+| `UPSTASH_REDIS_REST_TOKEN` | Server-side token with read and write access |
+| `VITE_ENABLE_ANALYTICS` | Optional public flag. Leave unset or `false` to disable analytics. |
 
-## How the Public Availability Checker Works
+Generate a fresh session secret locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Store it in the appropriate environment. Changing the signing secret invalidates existing sessions. Never put passwords, tokens or signing secrets in a `VITE_` variable.
 
-`/api/availability` returns only `{ date, slot }` pairs for every existing booking — built specifically to exclude names, phone numbers, and money (see `toPublicAvailability()` in `api/_lib/bookings-logic.js`, the one function allowed to shape that public view). The Availability page cross-references the selected date against that list to mark each of the three slots Free or Booked, then offers a WhatsApp link to actually make contact — the site itself never takes a booking or payment directly.
+## Recover existing data
 
-## How Admin Login Works
+**A Git checkout restores the application code.** The original database holds the operating data. If you are moving to a new computer, first identify the original Vercel project and Upstash database. A new empty database will show the default settings and no bookings.
 
-There's a single shared password (`ADMIN_PASSWORD`), not individual staff accounts — appropriate for a small, single-property business. On success, the server sets an HTTP-only, signed cookie valid for 7 days; every admin API route checks that cookie before returning or accepting any data. There's no way to view `/admin/bookings` or any customer/payment data without it.
+| Where to look | What it contains |
+| --- | --- |
+| GitHub | Source, commit history, app icons, configuration templates and tests |
+| Vercel | Project configuration, deployment history and environment variables |
+| Redis key `al_hadi_bookings` | Guest details, dates, slots, payments and notes |
+| Redis key `al_hadi_settings` | Venue details, pricing, logo, hero image, facilities and gallery media |
+| Exported JSON | A snapshot of the booking list only |
 
-## How to Install as a PWA on Mobile
+To recover from a booking export, open **Admin → Backup**, export the current list first and keep the file private. Select a trusted JSON export and review the record count. **Replace bookings** overwrites the entire shared list. It does not merge records or restore settings. The server rejects empty files, duplicate IDs, repeated date and slot pairs, and malformed booking records. Use **Clear All Bookings** only when you intend to empty the database's booking list.
 
-**Android (Chrome):** Open `/admin`, tap the **Install** banner, or use the browser menu → **Install app**.
+## Booking rules
 
-**iPhone (Safari):** Open `/admin` in Safari, tap **Share → Add to Home Screen**.
+| Slot | Local venue time |
+| --- | --- |
+| Morning | 10:00 AM – 4:00 PM |
+| Evening | 5:00 PM – 11:00 PM |
+| Night | 1:00 AM – 6:00 AM |
+| Custom | Staff enter a start and end time |
 
-**Desktop (Chrome/Edge):** Click the install icon in the address bar.
+Each booking has a yearly ID such as `AHF-2027-001`. The client and server check for a repeated date and slot. A custom booking generates a notice on the public calendar. Staff should check the actual hours against fixed slots, since the app compares slot names and allows only one Custom entry per date.
 
-Installing opens straight to the admin dashboard (after login) — the public site doesn't need installing, it's just a normal website.
+The server reads and writes the booking list as a whole. Coordinate simultaneous edits between staff to avoid overwriting changes. Public availability can briefly lag behind a save because the API uses a short shared cache.
+
+## Architecture and privacy
+
+The [React routes](src/App.jsx) load guest and staff pages on demand. [DataContext](src/context/DataContext.jsx) uses the [API client](src/services/api.js) to reach Vercel Functions. The [storage module](api/_lib/kv.js) connects those functions to Upstash Redis. Vite builds the frontend with Tailwind CSS, React Router and Framer Motion. PDF export loads `html2pdf.js` only when needed.
+
+| API | Access and response |
+| --- | --- |
+| `GET /api/availability` | Public. Each entry contains only `date` and `slot`. |
+| `GET /api/settings` | Public. Keep the business information, default slip note and uploaded media suitable for visitors. |
+| `POST /api/login`, `GET /api/me`, `POST /api/logout` | Start, check or clear a signed, HTTP-only session. |
+| `/api/bookings` | Staff only. Read, create, edit or delete reservations. |
+| `PUT /api/settings` | Staff only. Publish updated venue information. |
+| `POST /api/backup`, `DELETE /api/backup` | Staff only. Replace or clear the booking list. |
+
+The installable app opens at `/admin`. Its [service worker](public/sw.js) keeps static assets for repeat visits and skips API requests. Live data needs a connection. Booking exports and confirmation PDFs contain personal information. Store them outside the repository.
+
+## Deployment
+
+1. Connect the repository's `main` branch to a Vercel project using Node.js 24. [`vercel.json`](vercel.json) sets the build command, output folder and single-page routing. Vercel serves the `api/` functions separately.
+2. Verify the Production environment variables and database connection. Keep preview and development writes isolated from production.
+3. Deploy, then check the public pages and signed-out redirect at `/admin`. Test booking creation, PDF output and backup restore on a separate development database before using real records.
+4. For optional [Vercel Web Analytics](https://vercel.com/docs/analytics/package), enable the service and set `VITE_ENABLE_ANALYTICS=true` before building. The [event filter](src/services/analytics.js) admits only known guest page views and removes query strings and fragments.
+
+### Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| Login or availability returns HTML | Run `npx vercel dev` so that the API routes are available. |
+| Empty dashboard on a new machine | Verify the selected Vercel project, environment and Redis database before importing anything. |
+| Media changes fail to save | Try smaller images or shorter clips. The entire settings document, including encoded media, travels in one request. |
+| Vercel reports `DEPLOYMENT_NOT_FOUND` | Check the project's active deployment and assigned domain. Verify the URL before adding it to GitHub About. |
+
+[Project checks](.github/workflows/ci.yml) run the [Node tests](tests), production build and dependency audit on pushes and pull requests to `main`. Run `npm test`, `npm run build` and `npm audit` locally before publishing changes.

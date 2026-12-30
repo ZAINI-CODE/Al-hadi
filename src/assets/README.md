@@ -1,5 +1,5 @@
-Static assets (images, fonts, etc. that get imported directly into components)
-go here. The Al Hadi Farmhouse logo itself is uploaded by the admin at runtime
-via Settings and stored as a data URL in LocalStorage — it deliberately isn't
-a static asset, so it survives without a rebuild and works after Vercel
-deploys too.
+# Application assets
+
+Place files imported by React components here. The install icons live in [public/icons](../../public/icons).
+
+Staff upload the venue logo, hero image and gallery through **Admin → Settings**. The app stores them in the shared Redis settings document. A booking export does not include these uploads.
