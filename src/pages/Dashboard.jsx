@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { FiCalendar, FiClock, FiTrendingUp, FiAlertCircle, FiList, FiPlusCircle, FiUploadCloud, FiDownloadCloud } from 'react-icons/fi';
-import { useRef } from 'react';
 import { useData } from '../context/DataContext';
 import StatCard from '../components/StatCard';
 import BookingList from '../components/BookingList';
@@ -8,8 +7,7 @@ import InstallBanner from '../components/InstallBanner';
 import { formatMoney, todayStr, isWithinNextDays } from '../utils/format';
 
 export default function Dashboard() {
-  const { bookings, settings, importBookings, pushToast } = useData();
-  const importInputRef = useRef(null);
+  const { bookings, settings, pushToast } = useData();
 
   const today = todayStr();
   const todaysBookings = bookings.filter((b) => b.date === today);
@@ -31,26 +29,6 @@ export default function Dashboard() {
     a.click();
     URL.revokeObjectURL(url);
     pushToast('bookings.json exported.');
-  };
-
-  const handleImportClick = () => importInputRef.current?.click();
-
-  const handleImportFile = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (evt) => {
-      try {
-        const data = JSON.parse(evt.target.result);
-        if (!Array.isArray(data)) throw new Error('Invalid format');
-        await importBookings(data);
-        pushToast(`Imported ${data.length} booking${data.length === 1 ? '' : 's'}.`);
-      } catch (err) {
-        pushToast(err.message === 'Invalid format' ? 'That file could not be read as bookings.json.' : (err.message || 'Import failed.'), 'error');
-      }
-      e.target.value = '';
-    };
-    reader.readAsText(file);
   };
 
   return (
@@ -95,13 +73,12 @@ export default function Dashboard() {
         >
           <FiDownloadCloud size={15} className="text-emerald-400" /> Export Backup
         </button>
-        <button
-          onClick={handleImportClick}
+        <Link
+          to="/admin/backup"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-sm text-gray-200 hover:border-emerald-500/30"
         >
           <FiUploadCloud size={15} className="text-emerald-400" /> Import Backup
-        </button>
-        <input ref={importInputRef} type="file" accept="application/json" className="hidden" onChange={handleImportFile} />
+        </Link>
       </div>
 
       <Section title="Today's Bookings" bookings={todaysBookings} empty="No bookings scheduled for today." />
