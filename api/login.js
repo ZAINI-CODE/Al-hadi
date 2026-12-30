@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     }
   }
 
-  if (!matchesPassword(req.body?.password, password, secret)) {
+  if (!matchesPassword(req.body?.password, password)) {
     res.status(401).json({ error: 'Incorrect password.' });
     return;
   }
