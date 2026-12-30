@@ -9,10 +9,13 @@ import { useData } from '../context/DataContext';
  * the login page and sent back to where they were headed after logging in.
  */
 export default function RequireAdmin({ children }) {
-  const { authChecked, isAuthenticated, bookingsLoaded } = useData();
+  const { authChecked, isAuthenticated, bookingsLoaded, directoryState, settings, refreshSettings } = useData();
   const location = useLocation();
 
-  if (!authChecked || (isAuthenticated && !bookingsLoaded)) {
+  if (authChecked && isAuthenticated && directoryState === 'error') {
+    return <div className="text-center py-20" role="alert">Could not load venue data. <button className="underline" onClick={() => refreshSettings(true)}>Retry</button></div>;
+  }
+  if (!authChecked || (isAuthenticated && (!bookingsLoaded || !settings.revision))) {
     return (
       <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
