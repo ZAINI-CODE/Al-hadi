@@ -70,7 +70,7 @@ function worker(caches) {
 
 test('the service worker leaves all API requests to the network', () => {
   const handlers = worker({});
-  for (const path of ['/api/me', '/api/bookings?id=1', '/api/settings', '/api/availability', '/api/backup']) {
+  for (const path of ['/api/me', '/api/bookings?id=1', '/api/settings', '/api/feedback', '/api/media', '/api/availability', '/api/backup']) {
     for (const mode of ['cors', 'navigate']) {
       handlers.fetch({
         request: { method: 'GET', mode, url: 'https://venue.example' + path },
@@ -89,14 +89,15 @@ test('activation removes the old private cache and keeps unrelated caches', asyn
   let activation;
   handlers.activate({ waitUntil(promise) { activation = promise; } });
   await activation;
-  assert.deepEqual(removed, ['al-hadi-farmhouse-v1']);
+  assert.deepEqual(removed, ['al-hadi-farmhouse-v1', 'al-hadi-farmhouse-v2']);
 });
 
 test('analytics omits admin pages, unknown paths, query strings and hashes', () => {
   const view = (path) => publicPageView({ type: 'pageview', url: 'https://venue.example' + path });
   assert.equal(view('/admin/bookings/123'), null);
   assert.equal(view('/unexpected'), null);
-  assert.equal(view('/availability?date=2027-01-04#details').url, 'https://venue.example/availability');
+  assert.equal(view('/availability'), null);
+  assert.equal(view('/farmhouses/mango-grove?test=1#feedback').url, 'https://venue.example/farmhouses/mango-grove');
 });
 
 test('session checks reject methods other than GET', async () => {
