@@ -119,13 +119,22 @@ test('login fails closed without a signing secret', async (t) => {
   assert.doesNotMatch(res.data.error, /ADMIN_/);
 });
 
-test('password comparison requires a matching string', () => {
-  const secret = randomBytes(32);
+test('password comparison requires an exact non-empty string', () => {
   const password = randomBytes(16).toString('hex');
-  assert.equal(matchesPassword(password, password, secret), true);
-  for (const input of [null, [], {}, '', password + 'x']) {
-    assert.equal(matchesPassword(input, password, secret), false);
+  assert.equal(matchesPassword(password, password), true);
+  assert.equal(matchesPassword('', ''), false);
+  assert.equal(matchesPassword(password, undefined), false);
+  for (const input of [null, [], {}, '', password + 'x', password + '\0', 'x'.repeat(300)]) {
+    assert.equal(matchesPassword(input, password), false);
   }
+});
+
+test('padding preserves Unicode, embedded zeros and long credentials', () => {
+  const value = '🌳سلام\0' + 'a'.repeat(300);
+  assert.equal(matchesPassword(value, value), true);
+  assert.equal(matchesPassword(value.slice(0, -1), value), false);
+  assert.equal(matchesPassword(value.replace('\0', ''), value), false);
+  assert.equal(matchesPassword('a', 'a\0'), false);
 });
 
 test('login counters isolate clients, hide addresses and reset each minute', async () => {
