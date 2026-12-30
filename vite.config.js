@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'dist',
+    // The service worker caches generated files under /assets/.
+    assetsDir: 'assets',
     sourcemap: false
   }
 })
