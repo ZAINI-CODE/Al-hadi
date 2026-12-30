@@ -19,6 +19,7 @@ export default function Availability() {
     let cancelled = false;
     fetchAvailability()
       .then((data) => {
+        if (!Array.isArray(data)) throw new Error('Invalid availability data.');
         if (!cancelled) setBookedSlots(data);
       })
       .catch(() => {
@@ -61,7 +62,7 @@ export default function Availability() {
         <h1 className="text-3xl sm:text-4xl font-bold text-stone-900 mb-3">Check Availability</h1>
         <p className="text-stone-500 max-w-lg mx-auto">
           Pick a date to see which time slots are free at {settings.businessName || 'Al Hadi Farmhouse'}.
-          Reach out on WhatsApp to lock in a booking.
+          {waNumber && ' Reach out on WhatsApp to confirm a booking.'}
         </p>
       </motion.div>
 
@@ -88,9 +89,9 @@ export default function Availability() {
           {formatDateLong(date)} · {dayOfWeek(date)}
         </p>
 
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-
-        {bookedSlots === null && !error ? (
+        {error ? (
+          <p role="alert" className="text-sm text-red-600 mb-4">{error}</p>
+        ) : bookedSlots === null ? (
           <div className="flex items-center gap-2 text-stone-400 text-sm py-8 justify-center">
             <FiLoader className="animate-spin" size={16} /> Loading availability…
           </div>
