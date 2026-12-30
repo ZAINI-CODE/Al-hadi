@@ -1,7 +1,7 @@
 // Only the application shell and static assets may be served from disk.
 const CACHE_PREFIX = 'al-hadi-farmhouse-';
-const CACHE_VERSION = CACHE_PREFIX + 'v2';
-const APP_SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_VERSION = CACHE_PREFIX + 'v3';
+const APP_SHELL = ['/', '/manifest.json', '/mark.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(request).catch(async () =>
       (await caches.match('/', { cacheName: CACHE_VERSION })) || Response.error()
     ));
-  } else if (pathname.startsWith('/assets/') || pathname.startsWith('/icons/') || pathname === '/manifest.json') {
+  } else if (pathname.startsWith('/assets/') || pathname === '/mark.svg' || pathname === '/manifest.json') {
     event.respondWith(serveStatic(request));
   }
 });
