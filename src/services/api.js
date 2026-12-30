@@ -65,8 +65,10 @@ export const restoreBackup = (bookings) => request('/backup', { method: 'POST', 
 export const clearAllBookings = () => request('/backup', { method: 'DELETE' });
 
 // ---- Settings (GET is public, PUT is admin) ----
-export const fetchSettings = () => request('/settings');
+export const fetchSettings = (admin = false) => request(admin ? '/settings?scope=admin' : '/settings');
 export const saveSettings = (payload) => request('/settings', { method: 'PUT', body: JSON.stringify(payload) });
 
-// ---- Public availability (no auth) ----
-export const fetchAvailability = () => request('/availability');
+export const sendFeedback = data => request('/feedback', { method: 'POST', body: JSON.stringify(data) });
+export const getFeedback = offset => request('/feedback?offset=' + offset);
+export const reviewFeedback = (id, reviewed) => request('/feedback', { method: 'PATCH', body: JSON.stringify({ id, reviewed }) });
+export const deleteFeedback = id => request('/feedback', { method: 'DELETE', body: JSON.stringify({ id }) });
