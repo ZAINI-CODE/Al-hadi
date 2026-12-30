@@ -71,6 +71,7 @@ export function isAuthenticated(req) {
 // Wrap any handler that should 401 for non-admins.
 export function requireAdmin(handler) {
   return async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
     if (!isAuthenticated(req)) {
       res.status(401).json({ error: 'Not authenticated.' });
       return;

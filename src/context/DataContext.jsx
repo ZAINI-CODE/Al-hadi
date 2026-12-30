@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as api from '../services/api';
 import { DEFAULT_SETTINGS } from '../services/constants';
 
@@ -13,6 +13,14 @@ export function DataProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [bookingsLoaded, setBookingsLoaded] = useState(false);
+  const bookingRequest = useRef(0);
+
+  const clearSession = useCallback(() => {
+    bookingRequest.current += 1;
+    setIsAuthenticated(false);
+    setBookings([]);
+    setBookingsLoaded(false);
+  }, []);
 
   const pushToast = useCallback((message, type = 'success') => {
     const id = Date.now() + Math.random();
@@ -42,17 +50,24 @@ export function DataProvider({ children }) {
   }, []);
 
   const refreshBookings = useCallback(async () => {
+    const requestId = ++bookingRequest.current;
     try {
       const b = await api.fetchBookings();
+      if (requestId !== bookingRequest.current) return [];
       setBookings(Array.isArray(b) ? b : []);
       setBookingsLoaded(true);
       return b;
     } catch (err) {
-      if (err.status !== 401) console.error('Failed to load bookings', err);
-      setBookingsLoaded(true);
+      if (requestId !== bookingRequest.current) return [];
+      if (err.status === 401) {
+        clearSession();
+      } else {
+        console.error('Failed to load bookings', err);
+        setBookingsLoaded(true);
+      }
       return [];
     }
-  }, []);
+  }, [clearSession]);
 
   const checkAuth = useCallback(async () => {
     try {
@@ -85,9 +100,8 @@ export function DataProvider({ children }) {
 
   const logout = useCallback(async () => {
     await api.logout();
-    setIsAuthenticated(false);
-    setBookings([]);
-  }, []);
+    clearSession();
+  }, [clearSession]);
 
   const addOrUpdateBooking = useCallback(
     async (payload, { isEditing } = {}) => {

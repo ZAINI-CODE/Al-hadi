@@ -1,7 +1,7 @@
 {
   "name": "AL HADI FARMHOUSE — Booking Admin",
   "short_name": "Al Hadi Farmhouse",
-  "description": "Admin booking management system for Al Hadi Farmhouse — bookings, confirmation slips, and backups, fully offline-capable.",
+  "description": "Admin booking management system for Al Hadi Farmhouse — bookings, confirmation slips and backups. Live data requires a connection.",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
