@@ -1,7 +1,9 @@
 import { Redis } from '@upstash/redis';
 
 // Direct Upstash credentials or the Vercel Marketplace integration.
-const redis = new Redis({
+import { BRAND, CONTACT, initialFarms } from './venues.js';
+
+export const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
   token: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
 });
@@ -54,12 +56,25 @@ export async function saveBookingsList(bookings) {
   return bookings;
 }
 
+const DIRECTORY = 'ff:directory:v1';
 export async function getSettings() {
-  const data = await redis.get(KEYS.settings);
-  return { ...DEFAULT_SETTINGS, ...(data || {}) };
+  const directory = await redis.get(DIRECTORY);
+  if (directory) return directory;
+  const old = await redis.get(KEYS.settings);
+  return {
+    businessName: BRAND, revision: 'initial', whatsapp: old?.whatsapp || CONTACT,
+    phone: old?.phone || '', logo: old?.logo || '', defaultNote: old?.defaultNote ?? DEFAULT_SETTINGS.defaultNote,
+    farms: initialFarms(old)
+  };
 }
 
-export async function saveSettingsObject(settings) {
-  await redis.set(KEYS.settings, settings);
-  return settings;
+// Reject stale edits from other tabs instead of losing a newer publication.
+export async function saveSettingsObject(next, revision) {
+  return redis.eval(`
+    local old = redis.call('GET', KEYS[1])
+    local rev = old and cjson.decode(old).revision or 'initial'
+    if rev ~= ARGV[1] then return 0 end
+    redis.call('SET', KEYS[1], ARGV[2])
+    return 1
+  `, [DIRECTORY], [revision, JSON.stringify(next)]);
 }
