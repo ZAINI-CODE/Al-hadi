@@ -45,9 +45,7 @@ const THEMES = {
  * <input type="date"> throughout the app. Controlled: value is a
  * 'YYYY-MM-DD' string (or ''), onChange receives the same format.
  *
- * markedDates (optional): a Set of 'YYYY-MM-DD' strings to dot-mark —
- * used on the public Availability page to hint which dates already have
- * at least one booking.
+ * markedDates optionally highlights dates in the staff calendar.
  */
 export default function PremiumDatePicker({
   value,
