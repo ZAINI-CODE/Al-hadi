@@ -1,37 +1,46 @@
 <p align="center">
-  <img src="public/icons/icon-192.png" width="84" height="84" alt="Al Hadi Farmhouse monogram">
+  <img src="public/mark.svg" width="74" alt="Fun_Farmhouses garden arch">
 </p>
 
-# Al Hadi Farmhouse
+# Fun_Farmhouses
 
-[Live website](https://al-hadi-seven.vercel.app) · [Check availability](https://al-hadi-seven.vercel.app/availability)
+[Explore the directory](https://fun-farmhouses.vercel.app) · [Staff sign-in](https://fun-farmhouses.vercel.app/admin/login)
 
-[![Project checks](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/Al-hadi/actions/workflows/ci.yml)
+[![Project checks](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml)
 
-Al Hadi Farmhouse is a booking website for a single event venue. Guests can compare rates, see the facilities and check dates before contacting the team on WhatsApp. Staff confirm each reservation in a private dashboard, record payments and issue a printable confirmation slip.
+MultiVenue-Booking powers a farmhouse directory and one private booking dashboard. Guests compare venues, browse photos and video tours, and contact one WhatsApp number. Staff confirm dates and prices. Live availability, booking records and guest messages stay private.
 
-[Set up the project](#set-up-the-project) · [Recover existing data](#recover-existing-data) · [Booking rules](#booking-rules) · [Deployment](#deployment)
+> **Example listings** use illustrated photos and video slideshows. Prices, locations, capacities and facilities are for demonstration. Replace them with verified details before offering a property.
 
-## What the app does
+## Explore the directory
 
-| Area | What you can do |
-| --- | --- |
-| Public website | Explore the gallery, videos, facilities, location and PKR rates for mornings, weekdays and weekends. |
-| Availability | Select a date, review occupied slots and start a WhatsApp inquiry. Staff confirm the booking separately. |
-| Dashboard | See today's bookings, the next seven days, recent records, total booking value and pending payments. |
-| Reservations | Search and filter bookings, assign a time slot, record the event and guest count, and track the advance and balance. |
-| Confirmation slips | Print, download a PDF or share a file on supported devices. |
-| Settings and backup | Update public information and media, export booking records, or restore a validated backup. |
+- Browse rotating highlights or pause them. Choose Garden, Terracotta or Midnight. The banner respects reduced-motion preferences.
+- Search by farmhouse or area. Filter by group size, starting rate in PKR and facility. Sort by lowest price or largest capacity.
+- Open a farmhouse to see its gallery, emoji facilities, morning and evening rates, directions for real listings and a prefilled WhatsApp enquiry.
+- Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
 
-The public site takes inquiries. It does not reserve a slot or charge a card. The dashboard's revenue figure adds up booking totals, including amounts still owed.
+## Manage farmhouses
+
+1. Sign in at `/admin/login`. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
+2. Enter the name, area, description, capacity and prices. Leave an unknown price blank for **On request**. Select facilities or add a custom label with an emoji.
+3. Add photos and tours. Set the first photo as the cover and write captions. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
+4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
+5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
+6. Assign each booking to a farmhouse, record payments, print or share a confirmation slip and export private backups.
+
+### Media
+
+Each listing accepts 25 JPG, PNG or WebP photos up to 12 MB each before resizing and four MP4 or WebM videos up to 50 MB each. Photos are resized on the device. The server authorizes direct uploads to a public Vercel Blob store. The directory stores URLs and captions in Redis.
+
+Upload only material that may be publicly accessible. Unsaved or removed uploads can still be accessed by URL. Remove unwanted files separately in Vercel Blob after checking that no listing uses them.
 
 ## Set up the project
 
 Use **Node.js 24**, npm and Git. From an existing checkout, start with `npm ci`.
 
 ```sh
-git clone https://github.com/ZAINI-CODE/Al-hadi.git
-cd Al-hadi
+git clone https://github.com/ZAINI-CODE/MultiVenue-Booking.git
+cd MultiVenue-Booking
 npm ci
 npm test
 npm run build
@@ -51,7 +60,7 @@ npx vercel link
 npx vercel dev
 ```
 
-Open the local URL printed by the CLI. Visit `/availability` to check the public API and `/admin/login` to sign in. Use the [Vercel CLI guide](https://vercel.com/docs/cli/dev) for local development options.
+Open the local URL printed by the CLI. Visit `/api/settings` to check the public API and `/admin/login` to sign in. Use the [Vercel CLI guide](https://vercel.com/docs/cli/dev) for local development options.
 
 | Variable | Purpose |
 | --- | --- |
@@ -59,17 +68,15 @@ Open the local URL printed by the CLI. Visit `/availability` to check the public
 | `ADMIN_SESSION_SECRET` | Independent random secret used to sign the seven-day session cookie |
 | `KV_REST_API_URL` or `UPSTASH_REDIS_REST_URL` | REST endpoint of the selected Redis database |
 | `KV_REST_API_TOKEN` or `UPSTASH_REDIS_REST_TOKEN` | Server-side token with read and write access |
+| `BLOB_READ_WRITE_TOKEN` | Server-only token for a public Vercel Blob store. Use a separate store for development. |
 | `VITE_ENABLE_ANALYTICS` | Optional public flag. Leave unset or `false` to disable analytics. |
 
 The Vercel Marketplace integration supplies the `KV_REST_API_*` pair. A direct Upstash connection can use the `UPSTASH_REDIS_REST_*` pair instead. Use one matching pair per environment.
 
 Generate a fresh session secret locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Store it in the appropriate environment. Changing the signing secret invalidates existing sessions. Never put passwords, tokens or signing secrets in a `VITE_` variable.
 
-### First sign-in with an empty database
 
-1. Open `/admin/login` and enter the production `ADMIN_PASSWORD` from Vercel. Keep this shared password private.
-2. In **Settings**, confirm the venue name and facilities, then add the phone, WhatsApp number with country code, address, rates and photos.
-3. Check the public pages after the cache refreshes. An empty booking list displays free slots. Reconcile existing reservations before accepting inquiries.
+To change the admin password, edit `ADMIN_PASSWORD` in the Vercel project’s Production environment and redeploy. Rotate `ADMIN_SESSION_SECRET` too if all existing sessions should end.
 
 ## Recover existing data
 
@@ -80,10 +87,13 @@ Generate a fresh session secret locally with `node -e "console.log(require('node
 | GitHub | Source, commit history, app icons, configuration templates and tests |
 | Vercel | Project configuration, deployment history and environment variables |
 | Redis key `al_hadi_bookings` | Guest details, dates, slots, payments and notes |
-| Redis key `al_hadi_settings` | Venue details, pricing, logo, hero image, facilities and gallery media |
+| Redis key `al_hadi_settings` | Original settings used until the first directory save |
+| Redis key `ff:directory:v1` | Farmhouses, rates, facilities, media references and shared settings |
+| Redis keys `ff:message:*` | Private feedback with automatic expiry |
+| Public Blob store | Uploaded photos, videos and logos |
 | Exported JSON | A snapshot of the booking list only |
 
-To recover from a booking export, open **Admin → Backup**, export the current list first and keep the file private. Select a trusted JSON export and review the record count. **Replace bookings** overwrites the entire shared list. It does not merge records or restore settings. The server rejects empty files, duplicate IDs, repeated date and slot pairs, and malformed booking records. Use **Clear All Bookings** only when you intend to empty the database's booking list.
+To recover from a booking export, open **Admin → Backup**, export the current list first and keep the file private. Select a trusted JSON export and review the record count. **Replace bookings** overwrites the entire shared list. It does not merge records or restore settings. The server rejects empty files, duplicate IDs, repeated farmhouse, date and slot combinations, and malformed booking records. Use **Clear All Bookings** only when you intend to empty the database's booking list.
 
 ## Booking rules
 
@@ -94,26 +104,23 @@ To recover from a booking export, open **Admin → Backup**, export the current 
 | Night | 1:00 AM – 6:00 AM |
 | Custom | Staff enter a start and end time |
 
-Each booking has a yearly ID such as `AHF-2027-001`. The client and server check for a repeated date and slot. A custom booking generates a notice on the public calendar. Staff should check the actual hours against fixed slots, since the app compares slot names and allows only one Custom entry per date.
 
-The server reads and writes the booking list as a whole. Coordinate simultaneous edits between staff to avoid overwriting changes. Public availability can briefly lag behind a save because the API uses a short shared cache.
+Older bookings without a farmhouse ID belong to `al-hadi`. Restore the original directory before importing a backup with other IDs. The server checks for duplicate slots by farmhouse and date. Different farmhouses can host events at the same time. Staff must check any custom hours against fixed bookings. Coordinate edits because each booking save writes the entire booking list.
 
 ## Architecture and privacy
 
-The [React routes](src/App.jsx) load guest and staff pages on demand. [DataContext](src/context/DataContext.jsx) uses the [API client](src/services/api.js) to reach Vercel Functions. The [storage module](api/_lib/kv.js) connects those functions to Upstash Redis. Vite builds the frontend with Tailwind CSS, React Router and Framer Motion. PDF export loads `html2pdf.js` only when needed.
+React Router loads guest pages and private staff tools separately. Vite and Tailwind build the interface. Vercel Functions connect to Upstash Redis and authorize Blob uploads. The service worker skips all API requests. Live data requires an internet connection.
 
-| API | Access and response |
+| API | Access |
 | --- | --- |
-| `GET /api/availability` | Public. Each entry contains only `date` and `slot`. |
-| `GET /api/settings` | Public. Keep the business information, default slip note and uploaded media suitable for visitors. |
-| `POST /api/login`, `GET /api/me`, `POST /api/logout` | Start, check or clear a signed, HTTP-only session. |
-| `/api/bookings` | Staff only. Read, create, edit or delete reservations. |
-| `PUT /api/settings` | Staff only. Publish updated venue information. |
-| `POST /api/backup`, `DELETE /api/backup` | Staff only. Replace or clear the booking list. |
-
-On Vercel, the login endpoint allows eight attempts per IP address per minute. Short-lived Redis counters use a keyed digest of the address. Login pauses if the counter is unavailable. Admin and API paths request no indexing.
-
-The installable app opens at `/admin`. Its [service worker](public/sw.js) keeps static assets for repeat visits and skips API requests. Live data needs a connection. Booking exports and confirmation PDFs contain personal information. Store them outside the repository.
+| `GET /api/settings` | Listed farmhouses, brand, logo and central WhatsApp number |
+| `GET /api/settings?scope=admin`, `PUT /api/settings` | Staff only, including drafts and slip settings |
+| `GET /api/availability` | Retired with HTTP 410, no dates or bookings |
+| `POST /api/feedback` | Validated guest form for a published farmhouse, with rate and duplicate limits |
+| `GET`, `PATCH`, `DELETE /api/feedback` | Private staff inbox |
+| `POST /api/media` | Authenticated, short-lived upload authorization |
+| `/api/login`, `/api/me`, `/api/logout` | Password login and signed HTTP-only session cookie |
+| `/api/bookings`, `/api/backup` | Staff only |
 
 ## Deployment
 
@@ -126,9 +133,9 @@ The installable app opens at `/admin`. Its [service worker](public/sw.js) keeps 
 
 | Symptom | First check |
 | --- | --- |
-| Login or availability returns HTML | Run `npx vercel dev` so that the API routes are available. |
+| Login or directory returns HTML | Run `npx vercel dev` so that the API routes are available. |
 | Empty dashboard on a new machine | Verify the selected Vercel project, environment and Redis database before importing anything. |
-| Media changes fail to save | Keep individual clips under 3 MB and the entire settings document, including encoded images and videos, within 4.4 MB. |
+| Media changes fail to save | Check the public Blob connection and file limits. Keep the directory under 4.4 MB. |
 | Vercel reports `DEPLOYMENT_NOT_FOUND` | Check the project's active deployment and assigned domain. Verify the URL before adding it to GitHub About. |
 
 [Project checks](.github/workflows/ci.yml) run the [Node tests](tests), production build and dependency audit on pushes and pull requests to `main`. Run `npm test`, `npm run build` and `npm audit` locally before publishing changes.
