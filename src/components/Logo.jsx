@@ -1,7 +1,7 @@
 import { useData } from '../context/DataContext';
 
 /**
- * Renders the Al Hadi Farmhouse logo consistently everywhere it appears
+ * Renders the directory logo consistently everywhere it appears
  * (sidebar, topbar, booking slip, settings preview).
  *
  * Design rules, applied everywhere:
@@ -10,8 +10,7 @@ import { useData } from '../context/DataContext';
  * - No forced circular mask and no hard color block behind a real logo —
  *   just a soft, subtle frame with breathing-room padding so the image
  *   reads as a business logo, not an avatar chip.
- * - Falls back to a plain lettered avatar (existing emerald treatment)
- *   only when no logo has been uploaded yet.
+ * - Use the garden emblem until a custom logo is selected.
  *
  * Pass `settings` explicitly when the caller already has it (e.g. the
  * booking slip, which needs to match exactly what's on screen for PDF
@@ -26,7 +25,7 @@ export default function Logo({ settings: settingsProp, size = 40, rounded = 'rou
   return (
     <div
       className={`${rounded} shrink-0 flex items-center justify-center overflow-hidden ${
-        hasLogo ? 'bg-white/[0.04] border border-white/10' : 'bg-emerald-500'
+        hasLogo ? 'bg-white/[0.04] border border-white/10' : ''
       } ${className}`}
       style={{ width: size, height: size, padding }}
     >
@@ -38,9 +37,7 @@ export default function Logo({ settings: settingsProp, size = 40, rounded = 'rou
           draggable={false}
         />
       ) : (
-        <span className="font-bold text-surface leading-none select-none" style={{ fontSize: size * 0.42 }}>
-          {(settings.businessName || 'F').charAt(0).toUpperCase()}
-        </span>
+        <img src="/mark.svg" className="w-full h-full object-contain" alt="" />
       )}
     </div>
   );
