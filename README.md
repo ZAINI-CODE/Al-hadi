@@ -4,7 +4,7 @@
 
 # Fun_Farmhouses
 
-[Explore the directory](https://fun-farmhouses.vercel.app) · [Staff sign-in](https://fun-farmhouses.vercel.app/admin/login)
+[Explore the directory](https://fun-farmhouses.vercel.app)
 
 [![Project checks](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml)
 
@@ -21,7 +21,7 @@ MultiVenue-Booking powers a farmhouse directory and one private booking dashboar
 
 ## Manage farmhouses
 
-1. Sign in at `/admin/login`. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
+1. Use your staff bookmark to sign in. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
 2. Enter the name, area, description, capacity and prices. Leave an unknown price blank for **On request**. Select facilities or add a custom label with an emoji.
 3. Add photos and tours. Set the first photo as the cover and write captions. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
 4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
@@ -60,7 +60,7 @@ npx vercel link
 npx vercel dev
 ```
 
-Open the local URL printed by the CLI. Visit `/api/settings` to check the public API and `/admin/login` to sign in. Use the [Vercel CLI guide](https://vercel.com/docs/cli/dev) for local development options.
+Open the local URL printed by the CLI. Visit `/api/settings` to check the public API. Use the [Vercel CLI guide](https://vercel.com/docs/cli/dev) for local development options.
 
 | Variable | Purpose |
 | --- | --- |
@@ -126,7 +126,7 @@ React Router loads guest pages and private staff tools separately. Vite and Tail
 
 1. Connect the repository's `main` branch to a Vercel project using Node.js 24. [`vercel.json`](vercel.json) sets the build command, output folder and single-page routing. Vercel serves the `api/` functions separately.
 2. Verify the Production environment variables and database connection. Keep preview and development writes isolated from production.
-3. Deploy, then check the public pages and signed-out redirect at `/admin`. Test booking creation, PDF output and backup restore on a separate development database before using real records.
+3. Deploy, then check the public pages and the signed-out dashboard redirect. Test booking creation, PDF output and backup restore on a separate development database before using real records.
 4. For optional [Vercel Web Analytics](https://vercel.com/docs/analytics/package), enable the service and set `VITE_ENABLE_ANALYTICS=true` before building. The [event filter](src/services/analytics.js) admits only known guest page views and removes query strings and fragments.
 
 ### Troubleshooting
