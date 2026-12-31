@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createSessionCookie, isAuthenticated, requireAdmin } from '../api/_lib/auth.js';
 import { matchesPassword, loginRetryAfter } from '../api/_lib/login-policy.js';
@@ -9,6 +9,15 @@ import login from '../api/login.js';
 import logout from '../api/logout.js';
 import me from '../api/me.js';
 import { publicPageView } from '../src/services/analytics.js';
+
+test('guest navigation and documentation omit staff shortcuts', () => {
+  const pages = readdirSync(new URL('../src/pages/public/', import.meta.url))
+    .filter(name => name.endsWith('.jsx')).map(name => 'src/pages/public/' + name);
+  for (const path of ['src/layouts/PublicLayout.jsx', 'index.html', 'public/manifest.json', 'README.md', ...pages]) {
+    const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /\/admin(?:\b|\/)|admin preview|staff sign[\s-]?in/i, path);
+  }
+});
 
 function response() {
   return {
