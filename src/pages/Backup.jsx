@@ -85,9 +85,8 @@ export default function Backup() {
         </div>
 
         <p className="text-xs text-gray-500 mb-5 leading-relaxed">
-          Every booking you add, edit, or delete is saved immediately to the shared database — no
-          action needed, and it's what powers the public availability checker too. Use the options
-          below for a manual backup file, or to restore from one.
+          This file covers bookings across all farmhouses. It includes private guest details.
+          Store it securely. Listings, uploaded media and feedback are separate.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -111,8 +110,7 @@ export default function Backup() {
       <div className="bg-surface-card border border-red-900/40 rounded-2xl p-5 sm:p-6 shadow-card">
         <div className="text-sm font-semibold text-red-400 mb-1">Danger zone</div>
         <p className="text-xs text-gray-500 mb-4 leading-relaxed">
-          Permanently deletes every booking in the shared database — including from the public
-          availability checker. Export a backup first if you might need this data again.
+          Permanently deletes bookings for every farmhouse. Export a backup first if you might need these records again.
         </p>
         <button
           onClick={() => setConfirmClear(true)}
