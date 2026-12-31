@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useData } from '../context/DataContext';
 
 export default function NotFound() {
   const location = useLocation();
-  const isAdminContext = location.pathname.startsWith('/admin');
+  const { isAuthenticated } = useData();
+  const isAdminContext = isAuthenticated === true && location.pathname.startsWith('/admin/');
 
   return (
     <div className={`flex flex-col items-center justify-center text-center py-24 px-4 ${isAdminContext ? '' : 'min-h-[60vh]'}`}>
