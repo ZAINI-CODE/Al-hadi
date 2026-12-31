@@ -1,5 +1,8 @@
 # Application assets
 
-Place files imported by React components here. The install icons live in [public/icons](../../public/icons).
+React imports live here. The [garden emblem](../../public/mark.svg) and
+[illustrated examples](../../public/examples) ship with the directory.
 
-Staff upload the venue logo, hero image and gallery through **Admin → Settings**. The app stores them in the shared Redis settings document. A booking export does not include these uploads.
+Use **Admin → Farmhouses** to upload public photos and tours. Change the shared
+logo under **Settings**. Uploaded files live in Vercel Blob. Redis holds
+their URLs and captions. Booking exports contain neither files nor listings.
