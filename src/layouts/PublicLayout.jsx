@@ -53,7 +53,6 @@ export default function PublicLayout() {
     </main>
     <footer className="ff-wrap ff-footer">
       <Link to="/">© {new Date().getFullYear()} Fun_Farmhouses</Link>
-      <Link to="/admin">Staff sign in ↗</Link>
     </footer>
   </div>;
 }
