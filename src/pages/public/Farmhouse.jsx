@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiLock, FiShare, FiX } from 'react-icons/fi';
-import { Enquiry, Save } from '../../layouts/PublicLayout';
+import { FiCalendar } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
+import VisitPicker from './VisitPicker';
+import { Save } from '../../layouts/PublicLayout';
 import { sendFeedback } from '../../services/api';
 import Gallery from './Gallery';
 import Pricing, { Price } from './Pricing';
@@ -86,12 +89,8 @@ function Share({ farm }) {
 function Profile({ farm }) {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [guests, setGuests] = useState(state?.guests || '');
-  const [date, setDate] = useState('');
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Karachi' }).format(new Date());
-  const exceeds = !!farm.capacity && Number(guests) > farm.capacity;
-  const past = date && date < today;
-  const enquiry = <Enquiry farm={farm} guests={guests} date={past ? '' : date} />;
+  const [picking, setPicking] = useState(false);
+  const open = () => setPicking(true);
   return <article className="ff-wrap ff-detail">
     <div className="ff-profile-head ff-row">
       {state?.directory ? <button className="ff-back" onClick={() => navigate(-1)}><FiArrowLeft />Back to results</button>
@@ -114,20 +113,19 @@ function Profile({ farm }) {
       <aside id="enquiry">
         <h2>{farm.example ? 'Example prices' : 'Plan your visit'}</h2>
         <Pricing farm={farm} />
-        <div className="ff-visit">
-          <label>Preferred date<input type="date" min={today} value={date} onChange={e => setDate(e.target.value)} /></label>
-          <label>Guests<input type="text" inputMode="numeric" value={guests} placeholder="Group size"
-            onChange={e => setGuests(e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6))} /></label>
-        </div>
-        {past && <p role="alert">Pick today or a future date. Past dates are left out of enquiries.</p>}
-        {exceeds && <p role="alert">Your group exceeds the listed capacity. Ask about other options.</p>}
-        {enquiry}
-        <p>Both fields are optional. Our team confirms rates and dates on WhatsApp.</p>
+        <button className="visit-trigger" onClick={open} aria-haspopup="dialog">
+          <FiCalendar />Select a date and time
+        </button>
+        <button className="ff-button ff-wa" onClick={open} aria-haspopup="dialog"><FaWhatsapp size={20} />Enquire on WhatsApp</button>
+        <p>Ask about availability for your preferred slot.</p>
       </aside>
       <GuestFeedback farm={farm} />
     </div>
-    <div className="ff-dock"><button onClick={() => document.getElementById('enquiry')?.scrollIntoView()}><Price farm={farm} /><small>View rates and details</small></button>
-      <Enquiry farm={farm} guests={guests} date={past ? '' : date}>Enquire</Enquiry></div>
+    <div className="ff-dock">
+      <button onClick={open} aria-haspopup="dialog"><Price farm={farm} /><small><FiCalendar /> Select a date</small></button>
+      <button className="ff-button ff-wa" onClick={open} aria-haspopup="dialog"><FaWhatsapp size={20} />Enquire</button>
+    </div>
+    {picking && <VisitPicker farm={farm} initialGuests={state?.guests} onClose={() => setPicking(false)} />}
   </article>;
 }
 
