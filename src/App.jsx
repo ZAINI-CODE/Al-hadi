@@ -5,12 +5,13 @@ import { publicPageView } from './services/analytics';
 import { DataProvider } from './context/DataContext';
 
 // Layouts load eagerly — they're tiny and every route needs one of them.
-import PublicLayout from './layouts/PublicLayout';
+import PublicLayout, { Menu } from './layouts/PublicLayout';
 import AdminLayout from './layouts/AdminLayout';
 import RequireAdmin from './components/RequireAdmin';
 import NotFound from './pages/NotFound';
 
 // Split the guest directory from authenticated tools and PDF exports.
+const SearchPage = lazy(() => import('./pages/public/Search').then(m => ({ default: m.SearchPage })));
 const Home = lazy(() => import('./pages/public/Home'));
 const Farmhouse = lazy(() => import('./pages/public/Farmhouse'));
 const Support = lazy(() => import('./pages/public/Support'));
@@ -41,9 +42,15 @@ export default function App() {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/saved" element={<Home savedOnly />} />
-              {['help', 'contact', 'booking-guide', 'changes', 'privacy'].map(page =>
+              <Route path="/menu" element={<Menu />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route path="/saved/search" element={<SearchPage savedOnly />} />
+              {['help', 'contact', 'booking-guide', 'changes', 'privacy', 'safety', 'about'].map(page =>
                 <Route key={page} path={'/' + page} element={<Support page={page} />} />)}
               <Route path="/farmhouses/:id" element={<Farmhouse />} />
+              {['photos', 'enquire', 'share'].map(view =>
+                <Route key={view} path={'/farmhouses/:id/' + view} element={<Farmhouse view={view} />} />)}
+              <Route path="*" element={<NotFound />} />
             </Route>
             {['gallery', 'facilities', 'pricing', 'location', 'availability'].map(path =>
               <Route key={path} path={'/' + path} element={<Navigate to="/" replace />} />)}
@@ -70,8 +77,7 @@ export default function App() {
               <Route path="/admin/backup" element={<Backup />} />
             </Route>
 
-            {/* ---------- 404 ---------- */}
-            <Route path="*" element={<NotFound />} />
+            <Route path="/admin/*" element={<NotFound />} />
           </Routes>
         </Suspense>
         {import.meta.env.PROD && import.meta.env.VITE_ENABLE_ANALYTICS === 'true' && (
