@@ -62,7 +62,7 @@ export default function Sidebar({ open, onClose }) {
                 {settings.businessName || 'Fun_Farmhouses'}
               </div>
               <div className="text-[10px] uppercase tracking-wider text-gray-500">
-                Booking Admin
+                VenueHub Admin
               </div>
             </div>
           </div>
