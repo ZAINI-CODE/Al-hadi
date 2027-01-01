@@ -13,6 +13,21 @@ test('hidden listings and private notes never reach guests', () => {
   assert.equal(result.defaultNote, undefined);
   assert.equal(feedbackRecord({ farmId: 'mango-grove', rating: 4, comment: 'Hello' }, next.farms), null);
 });
+test('addresses remain on staff records while guest listings expose only roads', () => {
+  const next = validateDirectory(sample, sample);
+  const [a, b, c] = next.farms;
+  a.area = 'Gate 8, BEDIAN Rd., Lahore';
+  b.area = 'Private lane, 29';
+  c.area = 'House 12, Burki Road, Lahore';
+  a.address = 'Internal detail';
+  a.photos[0].location = 'Private GPS pin';
+  const guest = guestDirectory(next);
+  assert.deepEqual(guest.farms.map(f => f.area), ['Bedian Road, Lahore', '', 'Barki Road, Lahore']);
+  assert.doesNotMatch(JSON.stringify(guest), /Gate 8|House 12|Private|Internal detail/);
+  assert.equal(a.area, 'Gate 8, BEDIAN Rd., Lahore');
+  assert.equal(a.photos[0].location, 'Private GPS pin');
+});
+
 test('example listings cannot silently lose their disclosure', () => {
   const next = structuredClone(sample);
   next.farms[0].example = false;
