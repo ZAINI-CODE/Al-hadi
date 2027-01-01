@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType, useOutletContext } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa';
-import { FiCheck, FiCompass, FiHeart, FiHelpCircle, FiMenu, FiMessageCircle, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiCompass, FiHeart, FiHelpCircle, FiMenu, FiMessageCircle } from 'react-icons/fi';
 import { publicFarms } from '../services/publicFarms';
 import { useData } from '../context/DataContext';
-import Dialog from '../pages/public/Dialog';
+import Footer from '../pages/public/Footer';
 
 const pages = { '/': 'Explore farmhouses', '/saved': 'Saved farmhouses', '/help': 'Help centre',
-  '/contact': 'Contact support', '/booking-guide': 'How to book', '/changes': 'Changes and cancellations', '/privacy': 'Privacy' };
+  '/about': 'About us', '/safety': 'Guest safety', '/menu': 'Menu and themes',
+  '/search': 'Search and filters', '/saved/search': 'Search saved places', '/contact': 'Contact support', '/booking-guide': 'How to book', '/changes': 'Changes and cancellations', '/privacy': 'Privacy' };
 const themes = { garden: 'Garden', clay: 'Terracotta', night: 'Midnight' };
 
 export function Enquiry({ message, children }) {
@@ -50,12 +51,31 @@ function readSaved() {
   return [];
 }
 
+export function Menu() {
+  const { theme, setTheme } = useOutletContext();
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  return <section className="ff-wrap ff-support ff-menu">
+    {state?.fromPage ? <button className="ff-back" onClick={() => navigate(-1)}><FiArrowLeft />Back</button>
+      : <Link className="ff-back" to="/"><FiArrowLeft />All farmhouses</Link>}
+    <h1>Menu</h1>
+    <nav className="ff-menu-links" aria-label="Browse and plan">
+      <Link to="/">Explore farmhouses</Link><Link to="/saved">Saved places</Link>
+      <Link to="/booking-guide">How to book</Link><Link to="/help">Help centre</Link>
+      <Link to="/contact">Contact support</Link><Link to="/about">About us</Link>
+    </nav>
+    <h2>Colour theme</h2>
+    {Object.entries(themes).map(([value, label]) => <button className="ff-swatch" key={value}
+      aria-pressed={theme === value} onClick={() => setTheme(value)}>
+      <i data-swatch={value} />{label}{value === theme && <FiCheck />}</button>)}
+  </section>;
+}
+
 export default function PublicLayout() {
   const { settings, directoryState, refreshSettings, isAuthenticated } = useData();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const navigation = useNavigationType();
   const [saved, setSaved] = useState(readSaved);
-  const [menu, setMenu] = useState(false);
   const [theme, setTheme] = useState(() => {
     try {
       const color = localStorage.getItem('ff-theme');
@@ -79,61 +99,40 @@ export default function PublicLayout() {
     return () => window.removeEventListener('storage', sync);
   }, []);
   const farms = publicFarms(settings.farms);
-  const farm = farms.find(f => pathname === '/farmhouses/' + f.id);
+  const [, section, id, view] = pathname.split('/');
+  const farm = section === 'farmhouses' && farms.find(f => f.id === id);
+  const purpose = { photos: 'Gallery', enquire: 'Plan your visit', share: 'Share farmhouse' }[view];
+  const title = farm ? [purpose, farm.name].filter(Boolean).join(' · ') : pages[pathname] || 'Page unavailable';
+  // Footer links may revisit the current page. Keep the viewport stable within a gallery.
+  const scrollKey = view === 'photos' ? pathname : key;
   useLayoutEffect(() => {
-    setMenu(false);
     if (navigation !== 'POP') window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [scrollKey]);
   useEffect(() => {
     const original = document.title;
-    document.title = (farm?.name || pages[pathname] || 'Farmhouse') + ' | Fun_Farmhouses';
+    document.title = title + ' | Fun_Farmhouses';
     return () => { document.title = original; };
-  }, [farm?.name, pathname]);
+  }, [title]);
 
-  const directory = pathname === '/' || pathname === '/saved' || pathname.startsWith('/farmhouses/');
-  return <div className={'venue-site' + (farm ? ' ff-has-farm' : '')} data-theme={theme}>
+  const directory = pathname === '/' || ['/saved','/search','/saved/search'].includes(pathname) || section === 'farmhouses';
+  return <div className="venue-site" data-theme={theme}>
     <header className="ff-top">
       <div className="ff-wrap ff-header">
         <Brand logo={settings.logo} />
         <Navigation />
         <div className="ff-actions">
           <Link to="/contact" className="ff-contact"><FiMessageCircle />Contact us</Link>
-          <button className="ff-circle" aria-label="Open menu and colour themes" aria-expanded={menu}
-            onClick={() => setMenu(true)}><FiMenu /></button>
+          <Link className="ff-circle" to="/menu" state={{ fromPage: true }} aria-label="Menu and colour themes"><FiMenu /></Link>
         </div>
       </div>
     </header>
-    {menu && <Dialog label="Menu" onClose={() => setMenu(false)}>
-      <section className="ff-menu">
-        <div className="ff-row"><h2>Menu</h2><button className="ff-circle" aria-label="Close menu" onClick={() => setMenu(false)}><FiX /></button></div>
-        <div className="ff-menu-links" onClick={() => setMenu(false)}>
-          <Link to="/">Explore farmhouses</Link><Link to="/saved">Saved places</Link>
-          <Link to="/help">Help centre</Link><Link to="/contact">Contact support</Link>
-        </div>
-        <h3>Colour theme</h3>
-        {Object.entries(themes).map(([value, label]) => <button className="ff-swatch" key={value}
-          aria-pressed={theme === value} onClick={() => setTheme(value)}>
-          <i data-swatch={value} />{label}{value === theme && <FiCheck />}</button>)}
-      </section>
-    </Dialog>}
     <main>
       {directory && directoryState === 'loading' ? <div className="ff-loading" role="status"><img src="/mark.svg" alt="" />Loading farmhouses…</div>
         : directory && directoryState === 'error' ? <div className="ff-empty" role="alert"><h2>Couldn’t load the directory</h2>
           <button className="ff-button" onClick={() => refreshSettings(isAuthenticated === true)}>Try again</button> <Link to="/help">Get help</Link></div>
-        : <Outlet context={{ farms, saved, toggle }} />}
+        : <Outlet context={{ farms, saved, toggle, theme, setTheme }} />}
     </main>
-    <footer className="ff-footer">
-      <div className="ff-wrap">
-        <div><Brand logo={settings.logo} /><p>Farmhouses in Lahore, Pakistan</p></div>
-        <div><h3>Explore</h3><Link to="/">All farmhouses</Link><Link to="/?q=Bedian+Road">Bedian Road</Link>
-          <Link to="/?q=Barki+Road">Barki Road</Link><Link to="/saved">Saved places</Link></div>
-        <div><h3>Plan a visit</h3><Link to="/booking-guide">How to book</Link>
-          <Link to="/changes">Changes and cancellations</Link><Link to="/privacy">Privacy</Link></div>
-        <div><h3>Support</h3><Link to="/help">Help centre</Link><Link to="/contact">Contact us</Link>
-          <Link to="/contact?topic=Safety">Report a safety concern</Link></div>
-        <small>© {new Date().getFullYear()} Fun_Farmhouses · Pakistan · PKR</small>
-      </div>
-    </footer>
-    {!farm && <Navigation mobile />}
+    <Footer settings={settings}><Brand logo={settings.logo} /></Footer>
+    {(!farm || view) && <Navigation mobile />}
   </div>;
 }
