@@ -1,3 +1,4 @@
+import { publicFarms } from '../../src/services/publicFarms.js';
 import { slotPricing } from '../../src/services/constants.js';
 import { randomUUID } from 'node:crypto';
 
@@ -16,7 +17,7 @@ function example(id, name, area, capacity, prices, facilities, description, capt
 
 export function initialFarms(old) {
   const list = [
-    example(FIRST_FARM, 'Al Hadi Farmhouse', 'Bedian Road', 80, [35000, 50000, 65000],
+    example(FIRST_FARM, 'VenueHub Farmhouse', 'Bedian Road', 80, [35000, 50000, 65000],
       ['Swimming pool', 'Garden', 'AC hall', 'BBQ', 'Parking', 'Kitchen', 'Bedrooms', 'Washrooms'],
       'A poolside retreat with shaded garden seating, an air-conditioned hall and room for family gatherings.',
       ['The garden and pool', 'Courtyard', 'Dining under the trees', 'Indoor lounge']),
@@ -112,5 +113,11 @@ export function validateDirectory(input, existing) {
 }
 
 export function guestDirectory({ farms, whatsapp, logo }) {
-  return { businessName: BRAND, whatsapp, logo, farms: farms.filter(farm => farm.listed) };
+  const listings = publicFarms(farms);
+  // Two launch descriptions also included directions outside the address field.
+  for (const farm of listings) {
+    if (farm.id === 'sukh-saraye-farm') farm.description = farm.description.replace(' near the Bedian Interchange', '');
+    if (farm.id === 'malik-farmhouse') farm.description = farm.description.replace(' at IVY Farms', '');
+  }
+  return { businessName: BRAND, whatsapp, logo, farms: listings };
 }
