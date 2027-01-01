@@ -19,11 +19,11 @@ function Card({ farm, rail, eager, guests }) {
       {farm.example ? <span className="ff-badge">Example</span> :
         !!farm.videos.length && <span className="ff-badge"><FiVideo />Video tour</span>}
     </Cover>
-    <Link to={to} state={state} className="ff-card-body" tabIndex={-1}>
+    <div className="ff-card-body">
       <h3>{farm.name}</h3>
       <p>{rail ? amenities.join(' · ') || areaFor(farm) : [areaFor(farm), farm.capacity && farm.capacity + ' guests'].filter(Boolean).join(' · ')}</p>
       <Price farm={farm} />
-    </Link>
+    </div>
   </article>;
 }
 
@@ -82,8 +82,10 @@ function Spotlight({ farms }) {
   }, [pause, hover, visible, farms.length]);
   return <section className="ff-feature" ref={ref} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
     <img key={farm.id} src={farm.photos[0].src} loading="lazy" alt={farm.photos[0].caption} />
-    <div><small>{farm.example ? 'Example listing' : 'In the spotlight'} · {areaFor(farm)}</small>
-      <h2><Link to={'/farmhouses/' + farm.id} onFocus={() => setPause(true)}>{farm.name} <FiArrowUpRight /></Link></h2></div>
+    <div><small>{[farm.example ? 'Example listing' : 'In the spotlight', areaFor(farm)].filter(Boolean).join(' · ')}</small>
+      <h2>{farm.name}</h2>
+      <Link className="ff-text" to={'/farmhouses/' + farm.id} onFocus={() => setPause(true)}>View farmhouse <FiArrowUpRight /></Link>
+    </div>
     {farms.length > 1 && <div className="ff-actions">
       <button aria-label={pause ? 'Play slideshow' : 'Pause slideshow'} onClick={() => setPause(!pause)}>{pause ? <FiPlay /> : <FiPause />}</button>
       <button aria-label="Next farmhouse" onClick={() => { setPause(true); setIndex(index + 1); }}><FiChevronRight /></button>
