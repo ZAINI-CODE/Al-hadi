@@ -1,6 +1,6 @@
 // Only the application shell and static assets may be served from disk.
 const CACHE_PREFIX = 'al-hadi-farmhouse-';
-const CACHE_VERSION = CACHE_PREFIX + 'v4';
+const CACHE_VERSION = CACHE_PREFIX + 'v5';
 const APP_SHELL = ['/', '/manifest.json', '/mark.svg'];
 
 self.addEventListener('install', (event) => {
