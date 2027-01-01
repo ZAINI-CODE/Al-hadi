@@ -1,0 +1,68 @@
+/* Rates and enquiry actions on the venue page */
+.ff-slot-rates > div { align-items:center }
+.ff-slot-rates dt small { display:block; color:var(--soft); font-size:13px }
+.ff-slot-rates dd { white-space:nowrap }
+.visit-trigger,.visit-date,.visit-choice,.visit-quick button {
+  display:flex; align-items:center; gap:11px; min-height:48px; padding:11px 14px;
+  border-radius:15px; border:1px solid var(--line); font-size:14px; font-weight:600;
+}
+.visit-trigger,.visit-date { background:var(--shade) }
+.visit-trigger svg,.visit-date svg { font-size:19px }
+.ff-dock small svg { display:inline; vertical-align:-1px }
+.ff-dialog.visit-picker { width:min(480px,94vw); overflow:hidden; background:var(--card) }
+.visit-sheet { display:flex; flex-direction:column; max-height:90vh; max-height:90dvh }
+.visit-picker .ff-modal-top small { display:block; font-weight:500; font-size:13px; color:var(--soft); margin-bottom:4px }
+.visit-picker h2:focus { outline:none }
+.visit-picker .ff-modal-top .ff-circle { flex:none }
+.visit-body { overflow-y:auto; min-height:0; overscroll-behavior:contain; padding:16px 23px 22px }
+.visit-calendar,.visit-options { animation:ff-enter .22s ease-out }
+.visit-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; margin:9px 0 14px; row-gap:4px }
+.visit-month span { font-size:12px; font-weight:600; color:var(--soft); padding-block:7px }
+.visit-month button { font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; width:100%; max-width:48px;
+  aspect-ratio:1; margin:auto; border-radius:50%; transition:color .2s,transform .2s,background .2s; position:relative }
+.visit-month button[aria-current=date] { box-shadow:inset 0 0 0 1.5px var(--accent); font-weight:700; color:var(--accent) }
+.visit-month button[aria-pressed=true] { background:var(--button); color:var(--on); box-shadow:none }
+.visit-month button:disabled { opacity:.33 }
+.visit-month button:focus-visible,.visit-choice:focus-visible { outline-offset:-2px }
+.visit-quick { display:flex; gap:10px; align-items:center; padding-top:13px; border-top:1px solid var(--line) }
+.visit-quick button { flex:1; justify-content:center; min-height:44px; padding:9px }
+.visit-body p { font-size:13px; line-height:1.45 }
+.visit-calendar p { text-align:center; margin-top:12px }
+.visit-options { display:grid; gap:10px }
+.visit-date { gap:8px; font-size:14px; min-height:48px; margin-bottom:2px }
+.visit-date span { text-decoration:underline; margin-left:auto; font-size:13px }
+.visit-choice { text-align:left; font-size:15px; gap:10px; border-radius:16px; transition:background .2s,border-color .2s }
+.visit-choice > svg { color:var(--button); font-size:20px }
+.visit-choice span { flex:1 }
+.visit-choice small { display:block; font-size:13px; color:var(--soft); font-weight:400 }
+.visit-choice strong { font-size:13px; font-weight:600 }
+.visit-choice i { display:grid; place-items:center; width:20px; height:20px; flex-shrink:0; border:1px solid var(--soft); border-radius:50% }
+.visit-choice i svg { stroke-width:3 }
+.visit-choice[aria-pressed=true] { background:var(--shade); border-color:var(--button); box-shadow:inset 0 0 0 1px var(--button) }
+.visit-choice[aria-pressed=true] i { background:var(--button); color:var(--on); border-color:var(--button); animation:ff-pop .22s }
+.visit-picker .ff-button { width:100% }
+@media(hover:hover) {
+  .visit-month button:not(:disabled):not([aria-pressed=true]):hover,.visit-choice:not(:disabled):hover,
+  .visit-quick button:not(:disabled):hover { background:var(--shade) }
+}
+@media(max-width:740px) {
+  .ff-dialog.visit-picker { width:100%; max-height:96dvh }
+  .visit-sheet { max-height:96dvh }
+  .visit-body { padding:13px var(--gutter) calc(15px + env(safe-area-inset-bottom)) }
+  .visit-options { gap:9px }
+  .visit-choice { padding:10px 12px; gap:8px }
+  .visit-choice small { font-size:12px }
+  .visit-month button { min-height:40px; max-height:46px }
+}
+@media(max-width:370px) {
+  .visit-choice { gap:7px; padding:9px }
+  .visit-choice strong,.visit-date span { font-size:12px }
+  .visit-date { padding-inline:10px; font-size:13px }
+  .visit-choice > svg { font-size:17px }
+}
+@media(max-height:500px) {
+  .ff-dialog.visit-picker,.visit-sheet { max-height:100dvh }
+  .visit-picker .ff-modal-top { padding-block:7px }
+  .visit-picker .ff-modal-foot { padding-block:5px }
+  .visit-picker .ff-modal-top small { display:none }
+}
