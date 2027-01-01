@@ -1,26 +1,51 @@
 import { useState } from 'react';
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
-import { FiArrowLeft, FiArrowRight, FiCalendar, FiChevronDown, FiHelpCircle, FiLock, FiMessageCircle, FiSearch } from 'react-icons/fi';
+import { FiArrowLeft, FiArrowRight, FiCalendar, FiChevronDown, FiHelpCircle, FiLock, FiMail, FiMessageCircle, FiSearch, FiShield } from 'react-icons/fi';
+import { supportEmail } from '../../services/socials';
 import { Enquiry } from '../../layouts/PublicLayout';
 
 const guides = {
+  about: {
+    title: 'About Fun_Farmhouses', topic: 'Planning a visit',
+    intro: 'We help you plan a day out, a family gathering or a celebration on Bedian Road and Barki Road in Lahore.',
+    sections: [
+      ['Compare places', 'Browse photos, check prices and look for the facilities your group needs. You can save a shortlist on your phone without signing up.'],
+      ['Speak to one team', 'Pick a date and time on the farmhouse page. Your WhatsApp draft includes the venue and slot, so our team can check the details without asking you to start over.'],
+      ['Plan your arrival', 'We share exact directions privately. Ask for the entrance pin and parking instructions before setting off.']
+    ]
+  },
+  safety: {
+    icon: FiShield, title: 'Guest safety', topic: 'Safety',
+    intro: 'For immediate danger, contact local emergency services first. Our support inbox is for non-urgent concerns.',
+    sections: [
+      ['Before your visit', 'Ask about access, pool arrangements and any house rules that affect your group. Keep the agreed booking details and directions with you.'],
+      ['Report a concern', 'Tell us the farmhouse name, visit date and what happened. Leave out passwords, card details and verification codes.']
+    ]
+  },
   'booking-guide': {
-    icon: FiCalendar, title: 'How to book', topic: 'Planning a visit', sections: [
+    icon: FiCalendar, title: 'How to book', topic: 'Planning a visit',
+    intro: 'Choose a farmhouse, ask about a time slot on WhatsApp and get written confirmation from our team.',
+    sections: [
       ['Choose a farmhouse', 'Search by road, group size and budget. Open a venue to see its photos, facilities and starting rates. Save favourites with the heart to compare them later.'],
-      ['Ask about your visit', 'Tap Enquire on a farmhouse, select a date and choose a time slot. You can also ask about all slots for the day. Add your guest count if you know it, then send the draft in WhatsApp. You can also ask for a video tour or the exact location.'],
+      ['Pick a date and time', 'Tap Enquire and select your date. Choose 10 AM to 4 PM, 5 PM to 11 PM or midnight to 6 AM. Night starts at the beginning of the date you select. Its price includes the extra Rs 5,000.'],
+      ['Send your WhatsApp enquiry', 'Add your guest count and tap Ask on WhatsApp. If your plans are flexible, choose Ask about all slots. Review the draft and press Send in WhatsApp.'],
       ['Confirm the details', 'Ask which hours, facilities, decorations, catering and other charges are included. Get the total in PKR, payment details and cancellation terms in writing before paying.'],
       ['Keep your confirmation', 'An enquiry alone does not reserve the venue. Wait for written confirmation of the farmhouse, date, guest count and agreed rate. Keep the confirmation and directions handy for your visit.']
     ] },
   changes: {
-    icon: FiHelpCircle, title: 'Changes and cancellations', topic: 'Change or cancel', sections: [
+    icon: FiHelpCircle, title: 'Changes and cancellations', topic: 'Change or cancel',
+    intro: 'Contact us with your booking reference so we can check the terms for your farmhouse.',
+    sections: [
       ['Check your confirmation', 'Change deadlines, deposits and refund terms can differ by venue and event. Look at the terms you received when booking.'],
       ['Request a change', 'Send the farmhouse name, booked date, booking reference and preferred new date to our support team. Ask about any price difference before agreeing to a change.'],
       ['Request a cancellation', 'Ask our team to confirm any applicable fees, refundable amount and timing in writing. Your message is a request. Wait for confirmation before making other arrangements.']
     ] },
   privacy: {
-    icon: FiLock, title: 'Privacy', topic: 'Privacy', sections: [
+    icon: FiLock, title: 'Privacy', topic: 'Privacy',
+    intro: 'Here is what stays on your device and what you choose to send to our team.',
+    sections: [
       ['Search and saved places', 'Your theme and saved farmhouse IDs stay in this browser. Search filters appear in the page address and browser history. Avoid entering personal details in search. Remove a favourite by tapping its heart again.'],
-      ['Messages and bookings', 'WhatsApp opens with a draft containing the information you enter. WhatsApp handles this link and your conversation. Our team keeps booking details, guest contact information and payment records for managing reservations.'],
+      ['Messages and bookings', 'Your email app or WhatsApp opens a draft with the details you choose. You decide when to send it. The service you select handles the conversation. Our team keeps booking details, guest contact information and payment records for managing reservations.'],
       ['Private feedback', 'Ratings and comments go to our team for review. They are not published. Feedback is available for up to 180 days. Please leave names and contact details out of reviews.'],
       ['Questions about your data', 'Contact support to ask about a record, correct your information or request deletion. Never send passwords, payment card details or one-time codes.']
     ] }
@@ -45,9 +70,11 @@ function Contact() {
   const [message, setMessage] = useState('');
   const farm = farms.find(item => item.id === id);
   const draft = ['Hello Fun_Farmhouses!', topic, farm?.name, message.trim()].filter(Boolean).join('\n');
+  const email = 'mailto:' + supportEmail + '?subject=' + encodeURIComponent(topic + (farm ? ' · ' + farm.name : '')) + '&body=' + encodeURIComponent(draft);
   return <>
     <h1>Contact support</h1>
-    <p>Write your message here, then review and send it in WhatsApp.</p>
+    <p>Ask about a farmhouse, get help with a booking or report a problem. Review your draft in WhatsApp or your email app before sending.</p>
+    <a className="ff-text ff-mail" href={'mailto:' + supportEmail}><FiMail />{supportEmail}</a>
     <div className="ff-contact-form">
       <label>What do you need help with?<select value={topic} onChange={e => setTopic(e.target.value)}>
         {topics.map(t => <option key={t}>{t}</option>)}</select></label>
@@ -56,10 +83,13 @@ function Contact() {
         <option value="">General enquiry</option>
         {farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
       </select></label>
-      <label>Your message<textarea rows={4} maxLength={600} value={message}
+      <label>Your message<textarea rows={4} maxLength={600} value={message} maxLength={1200}
         placeholder="Tell us how we can help…" onChange={e => setMessage(e.target.value)} /></label>
       <p>Avoid sharing passwords, card details or verification codes.</p>
-      <Enquiry message={draft}>Continue to WhatsApp</Enquiry>
+      <div className="ff-support-actions">
+        <Enquiry message={draft}>Continue to WhatsApp</Enquiry>
+        <a className="ff-button ff-secondary" href={email}><FiMail />Open email draft</a>
+      </div>
     </div>
   </>;
 }
@@ -68,11 +98,13 @@ function Help() {
   const [q, setQuery] = useState('');
   const matches = questions.filter(pair => pair.join(' ').toLowerCase().includes(q.toLowerCase().trim()));
   return <>
+    <span className="ff-kicker">Help centre</span>
     <h1>How can we help?</h1>
+    <p>Find booking instructions, manage a change or get in touch with the team.</p>
     <label className="ff-help-search"><FiSearch /><input type="search" aria-label="Search help" value={q}
       onChange={e => setQuery(e.target.value)} placeholder="Search help and questions" /></label>
     <div className="ff-guides">
-      {Object.entries(guides).map(([path, { icon: Icon, title }]) =>
+      {Object.entries(guides).filter(([, guide]) => guide.icon).map(([path, { icon: Icon, title }]) =>
         <Link key={path} to={'/' + path}><Icon />{title}<FiArrowRight /></Link>)}
     </div>
     <h2>Common questions</h2>
@@ -86,11 +118,19 @@ export default function Support({ page }) {
   const guide = guides[page];
   const { search } = useLocation();
   return <article className="ff-wrap ff-support">
-    <Link className="ff-back" to={page === 'help' ? '/' : '/help'}><FiArrowLeft />{page === 'help' ? 'All farmhouses' : 'Help centre'}</Link>
+    <Link className="ff-back" to={page === 'help' || page === 'about' ? '/' : '/help'}><FiArrowLeft />{page === 'help' || page === 'about' ? 'All farmhouses' : 'Help centre'}</Link>
     {page === 'help' ? <Help /> : page === 'contact' ? <Contact key={search} /> : <>
       <h1>{guide.title}</h1>
-      {guide.sections.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
-      <Link className="ff-button" to={'/contact?topic=' + encodeURIComponent(guide.topic)}><FiMessageCircle />Contact support</Link>
+      <p>{guide.intro}</p>
+      <div className={page === 'booking-guide' ? 'ff-steps' : 'ff-guide-body'}>
+        {guide.sections.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+      </div>
+      <div className="ff-support-actions">
+        {(page === 'booking-guide' || page === 'about') && <Link className="ff-button" to="/">Explore farmhouses</Link>}
+        <Link className="ff-button ff-secondary" to={'/contact?topic=' + encodeURIComponent(guide.topic)}>
+          <FiMessageCircle />{page === 'safety' ? 'Report a concern' : 'Contact support'}
+        </Link>
+      </div>
     </>}
   </article>;
 }
