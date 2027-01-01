@@ -56,6 +56,34 @@ export function DataProvider({ children }) {
 
   useEffect(() => { refreshSettings(isAuthenticated === true); }, [isAuthenticated, refreshSettings]);
 
+  // Only refresh guest views. Never replace the draft an editor is working on.
+  useEffect(() => {
+    if (isAuthenticated !== false || !settings.directoryVersion || directoryState !== 'ready') return;
+    let active = true, busy = false;
+    const refresh = async () => {
+      if (busy || document.hidden || !navigator.onLine) return;
+      busy = true;
+      const id = directoryRequest.current;
+      try {
+        const next = await api.fetchSettings(false, settings.directoryVersion);
+        if (active && id === directoryRequest.current && Array.isArray(next?.farms)) setSettings(next);
+      } catch {
+        // Preserve the last loaded directory through a temporary network outage.
+      } finally {
+        busy = false;
+      }
+    };
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('online', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('online', refresh);
+    };
+  }, [isAuthenticated, settings.directoryVersion, directoryState]);
+
   const refreshBookings = useCallback(async () => {
     const requestId = ++bookingRequest.current;
     try {
