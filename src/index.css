@@ -239,22 +239,27 @@ body {
 .ff-mosaic[data-count="4"] button:last-child { grid-column:span 2 }
 .ff-show { position:absolute; right:22px; bottom:22px; border-radius:12px; background:var(--card); font-size:14px; padding:11px 17px; font-weight:600; box-shadow:var(--shadow) }
 .ff-show svg { font-size:18px }
-.ff-dialog { margin:auto; border:0; padding:0; width:min(92vw,510px); background:var(--card); color:var(--ink); max-width:100%; max-height:90vh; max-height:90dvh; border-radius:24px; overscroll-behavior:contain; animation:ff-enter .24s ease-out }
-.ff-dialog::backdrop { background:#081a17a3; animation:ff-in .25s }
-.ff-dialog.ff-lightbox { width:100%; max-width:none; height:100%; max-height:none; border-radius:0; background:#09110f; color:white }
-.ff-viewer { display:grid; height:100%; grid-template-rows:auto minmax(0,1fr) auto auto; gap:12px;
-  padding:max(14px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left)) }
-.ff-viewer>.ff-row { gap:14px }
-.ff-viewer>.ff-row strong { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
-.ff-viewer>.ff-row span { flex:none; font-variant-numeric:tabular-nums }
-.ff-viewer .ff-circle { background:#ffffff24 }
-.ff-viewer p { text-align:center; color:white; min-height:22px; font-size:14px }
-.ff-stage { position:relative; min-height:0; min-width:0; display:grid; place-items:center; touch-action:pan-y pinch-zoom; overflow:hidden }
+.ff-subpage,.ff-filter-page { padding-top:16px; animation:ff-enter .28s ease-out }
+.ff-subpage>.ff-back { margin-bottom:10px }
+.ff-photos-page { max-width:1080px }
+.ff-viewer { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
+.ff-viewer h1 { margin:3px 0 6px }
+.ff-viewer>.ff-row>span { flex:none; font-variant-numeric:tabular-nums; color:var(--soft) }
+.ff-viewer p { text-align:center; min-height:22px; font-size:14px }
+.ff-gallery-actions { display:flex; gap:14px; align-items:center; justify-content:space-between; margin:22px auto 0; max-width:600px }
+.ff-gallery-actions .ff-text { flex-shrink:1 }
+.ff-stage { height:clamp(250px,57vh,680px); border-radius:20px; background:#0d211e; color:white; position:relative; min-height:0; min-width:0; display:grid; place-items:center; touch-action:pan-y pinch-zoom; overflow:hidden }
 .ff-stage :is(img,video) { position:absolute; width:100%; height:100%; object-fit:contain }
-.ff-thumbs { min-width:0; max-width:100%; margin-inline:auto; gap:8px }
+.ff-thumbs { position:relative; min-width:0; max-width:100%; margin-inline:auto; gap:8px }
 .ff-thumbs button { height:60px; width:78px; border-radius:10px; flex:none; overflow:hidden; opacity:.64; outline-offset:-4px }
-.ff-thumbs button[aria-pressed=true] { opacity:1; border:2px solid white }
+.ff-thumbs button[aria-pressed=true] { opacity:1; border:3px solid var(--button) }
+.ff-thumbs img { height:100%; width:100%; object-fit:cover }
 .ff-thumbs svg { margin:auto }
+.ff-share-page { display:grid; gap:20px; max-width:610px; margin:0 auto }
+.ff-share-page .ff-actions { flex-wrap:wrap; gap:12px 20px }
+.ff-subpage:has(.ff-share-page) { max-width:610px }
+.ff-share { display:flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; gap:7px; font-size:14px; font-weight:600 }
+.ff-header .ff-circle { display:inline-flex; justify-content:center; align-items:center }
 .ff-profile { display:grid; grid-template-columns:minmax(0,1fr) minmax(325px,35%); gap:30px clamp(30px,6vw,88px); align-items:start }
 .ff-profile>div:first-child { min-width:0 }
 .ff-location { flex-direction:column; align-items:start; font-size:15px; color:var(--soft) }
@@ -280,12 +285,14 @@ body {
 .ff-stars button { font-size:30px; width:46px; min-height:46px }
 .ff-stars .filled { color:var(--accent) }
 
-/* Filters, navigation sheet and help articles */
-.ff-filter-dialog { width:min(94vw,580px) }
-.ff-filter-form { max-height:90vh; max-height:90dvh; display:flex; flex-direction:column }
+/* Search tools and guest guides */
+.ff-filter-page { max-width:690px }
+.ff-filter-page h1 { font-size:clamp(22px,3vw,32px) }
+.ff-filter-form { border:1px solid var(--line); background:var(--card); border-radius:22px; box-shadow:var(--shadow) }
+.ff-filter-form .ff-modal-foot { position:sticky; bottom:0; background:var(--card); border-radius:0 0 22px 22px }
 .ff-modal-top,.ff-modal-foot { flex:none; padding:14px 25px; border-bottom:1px solid var(--line) }
 .ff-modal-foot { border-bottom:0; border-top:1px solid var(--line) }
-.ff-filter-body { overflow:auto; padding:0 26px; overscroll-behavior:contain }
+.ff-filter-body { padding:0 26px }
 .ff-filter-body section { padding:19px 0 }
 .ff-filter-body section+section { border-top:1px solid var(--line) }
 .ff-filter-body :is(label,h3) { font-size:17px; font-weight:600 }
@@ -299,7 +306,7 @@ body {
 .ff-menu { display:grid; gap:12px; padding:22px }
 .ff-menu-links { display:grid; gap:2px; border-bottom:1px solid var(--line); padding-bottom:12px }
 .ff-menu-links a,.ff-swatch { padding:10px 12px; border-radius:12px; min-height:44px; font-weight:500 }
-.ff-menu h3 { margin-top:7px }
+.ff-support.ff-menu { max-width:580px }
 .ff-swatch[aria-pressed=true] { background:var(--shade) }
 .ff-swatch svg { margin-left:auto }
 .ff-swatch i { border-radius:50%; background:#12563e; width:22px; height:22px; border:1px solid var(--line) }
@@ -309,11 +316,21 @@ body {
 .ff-support h1 { margin:20px 0 16px; font-size:clamp(32px,3vw,50px) }
 .ff-support h2 { margin:26px 0 12px }
 .ff-support p { line-height:1.8 }
-.ff-support .ff-button { margin-top:20px }
+.ff-support>.ff-button,.ff-support-actions { margin-top:24px }
+.ff-support .ff-back { margin-bottom:14px }
+.ff-support .ff-kicker { margin-top:16px }
+.ff-support-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.ff-secondary { background:var(--card); color:var(--button); border:1px solid var(--button) }
+.ff-guide-body section,.ff-steps section { margin-top:26px; padding-top:22px; border-top:1px solid var(--line) }
+.ff-guide-body h2,.ff-steps h2 { margin-top:0; font-size:22px }
+.ff-steps { counter-reset:booking }
+.ff-steps section { padding-left:56px; position:relative; counter-increment:booking }
+.ff-steps section:before { content:counter(booking); position:absolute; left:0; top:21px; display:grid; place-items:center;
+  width:37px; height:37px; font-size:16px; font-weight:700; color:var(--on); background:var(--button); border-radius:50% }
 .ff-help-search { position:relative; margin:22px 0 }
 .ff-help-search svg { position:absolute; font-size:20px; left:18px; top:50%; transform:translateY(-50%) }
 .venue-site .ff-help-search input { border-radius:40px; padding:17px 20px 17px 50px; box-shadow:var(--shadow) }
-.ff-guides { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:34px }
+.ff-guides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:34px }
 .ff-guides a { display:grid; gap:15px; align-content:space-between; padding:22px; font-weight:600; background:var(--shade); border-radius:18px }
 .ff-guides svg { font-size:23px }
 .ff-support details { padding:14px 0; border-bottom:1px solid var(--line) }
@@ -323,13 +340,25 @@ body {
 .ff-support details p { animation:ff-enter .2s ease-out; padding:5px 0 12px }
 .ff-contact-form { display:grid; gap:19px; margin-top:22px; max-width:630px }
 .ff-contact-form :is(p,.ff-button) { margin-top:0 }
-.ff-footer { margin-top:76px; background:var(--shade); border-top:1px solid var(--line) }
-.ff-footer .ff-wrap { padding:44px 0 22px; display:grid; grid-template-columns:1.35fr .9fr 1fr 1fr; gap:28px }
-.ff-footer .ff-wrap>div { display:flex; align-items:flex-start; flex-direction:column; gap:12px; font-size:14px }
-.ff-footer .ff-brand { font-size:23px }
-.ff-footer h3 { font-size:15px }
-.ff-footer a:not(.ff-brand):hover { text-decoration:underline }
-.ff-footer small { grid-column:1/-1; border-top:1px solid var(--line); padding-top:22px; font-size:13px; color:var(--soft) }
+.ff-footer { margin-top:clamp(44px,6vw,88px); background:var(--shade); border-top:1px solid var(--line); font-size:14px }
+.ff-footer .ff-wrap { max-width:1350px }
+.ff-foot-main { display:grid; grid-template-columns:1.7fr 1fr 1fr; gap:34px; padding:42px 0 32px }
+.ff-foot-main>nav { display:flex; flex-direction:column; align-items:start }
+.ff-foot-main h2 { font-size:16px; margin:3px 0 12px }
+.ff-foot-main>nav a,.ff-foot-base a,.ff-mail { display:inline-flex; align-items:center; min-height:36px; color:var(--soft) }
+.ff-foot-info { min-width:0 }
+.ff-footer .ff-brand { font-size:24px; gap:8px }
+.ff-footer .ff-brand img { height:36px; width:35px }
+.ff-mail { gap:8px; margin-top:7px; font-size:14px; max-width:100% }
+.ff-mail svg { font-size:17px }
+.ff-social { display:flex; gap:10px; margin-top:16px }
+.ff-social a { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--card);
+  font-size:19px; color:var(--button); border:1px solid var(--line) }
+.ff-social a:hover { background:var(--button); color:var(--on); transform:translateY(-2px) }
+.ff-foot-main>nav a:hover,.ff-foot-base a:hover,.ff-mail:hover { text-decoration:underline; text-underline-offset:4px; color:var(--ink) }
+.ff-foot-base,.ff-foot-base nav { display:flex; align-items:center; justify-content:space-between; gap:24px }
+.ff-foot-base { padding:14px 0 20px; border-top:1px solid var(--line) }
+.ff-foot-base small { font-size:13px; color:var(--soft) }
 
 @keyframes ff-in { from { opacity:.42 } to { opacity:1 } }
 @keyframes ff-enter { from { opacity:0; transform:translateY(9px) } to { opacity:1; transform:none } }
@@ -356,8 +385,7 @@ body {
   .ff-profile aside { padding:18px }
   .ff-amenities { gap:12px }
   .ff-amenities li { font-size:14px }
-  .ff-footer .ff-wrap { grid-template-columns:repeat(3,1fr) }
-  .ff-footer .ff-wrap>div:first-child { grid-column:1/-1 }
+  .ff-foot-main { grid-template-columns:1.6fr 1fr 1fr; gap:22px }
 }
 @media(max-width:850px) {
   .ff-nav { display:none }
@@ -378,11 +406,13 @@ body {
   .ff-mobile-nav a.active svg { fill:var(--shade); stroke-width:2.5; animation:ff-pop .26s }
   .ff-mobile-nav svg { font-size:22px }
   .ff-dock { display:flex; justify-content:space-between; gap:7px }
-  .ff-dock button { text-align:left; min-height:44px }
+  .ff-dock a { text-align:left; min-height:44px }
   .ff-dock .ff-price { display:block; font-size:12px }
   .ff-dock small { display:block; font-size:12px; text-decoration:underline; color:var(--soft) }
   .ff-dock .ff-button { padding:12px 18px; flex-shrink:0 }
   .ff-footer { padding-bottom:var(--dock); margin-top:42px }
+  .ff-filter-form .ff-modal-foot { bottom:var(--dock) }
+  .ff-foot-main>nav a,.ff-foot-base a,.ff-mail { min-height:44px }
   .venue-site :is(input,select,textarea,button,a) { scroll-margin-bottom:90px }
 }
 @media(max-width:740px) {
@@ -421,7 +451,7 @@ body {
   .ff-feature small { letter-spacing:.1em }
   .ff-feature h2 { font-size:28px }
   .ff-detail { padding-top:0; display:flex; flex-direction:column }
-  .ff-has-farm .ff-top { display:none }
+  .ff-subpage,.ff-filter-page { padding-top:4px }
   .ff-profile-head { margin:4px 0; min-height:51px }
   .ff-profile-head .ff-actions { gap:0 }
   .ff-profile-head .ff-actions span { display:none }
@@ -433,9 +463,16 @@ body {
   .ff-index { position:absolute; bottom:15px; right:18px; color:white; background:#0c1919ba; padding:4px 10px; border-radius:9px; font-size:12px; pointer-events:none }
   .ff-location span:first-child { font-size:16px; text-wrap:pretty }
   .ff-description { margin-top:14px }
-  .ff-dialog:not(.ff-lightbox) { border-radius:24px 24px 0 0; margin:auto 0 0; width:100%; max-height:94dvh }
-  .ff-menu { padding:20px var(--gutter) calc(20px + env(safe-area-inset-bottom)) }
-  .ff-filter-form { max-height:94dvh }
+  .ff-support-actions { align-items:stretch; flex-direction:column }
+  .ff-support-actions .ff-button { width:100% }
+  .ff-support .ff-back { margin-bottom:7px }
+  .ff-steps section { padding-left:43px }
+  .ff-steps section:before { height:31px; width:31px; font-size:14px }
+  .ff-steps h2 { font-size:20px }
+  .ff-stage { height:clamp(235px,75vw,440px); border-radius:16px }
+  .ff-viewer h1 { font-size:25px }
+  .ff-viewer .ff-row { align-items:end; margin-bottom:6px }
+  .ff-viewer .ff-row>span { margin-bottom:7px; font-size:13px }
   .ff-modal-top,.ff-modal-foot { padding:10px var(--gutter) }
   .ff-modal-foot { padding-bottom:calc(12px + env(safe-area-inset-bottom)) }
   .ff-modal-foot .ff-button { font-size:14px; padding:12px 16px }
@@ -445,9 +482,13 @@ body {
   .ff-guides a svg:last-child { margin-left:auto }
   .ff-support { padding:0 }
   .ff-support h1 { margin-top:10px }
-  .ff-footer .ff-wrap { grid-template-columns:1fr 1fr; gap:26px 17px; padding-top:28px }
-  .ff-footer .ff-wrap>div { gap:10px; font-size:13px }
-  .ff-footer .ff-wrap>div:last-of-type { grid-column:1/-1; border-top:1px solid var(--line); padding-top:20px }
+  .ff-foot-main { grid-template-columns:1fr 1fr; gap:24px 14px; padding:28px 0 15px }
+  .ff-foot-info { grid-column:1/-1; padding-bottom:22px; border-bottom:1px solid var(--line) }
+  .ff-foot-main h2 { margin-bottom:5px }
+  .ff-social { margin-top:8px }
+  .ff-foot-base { flex-direction:column-reverse; align-items:start; gap:7px; padding:8px 0 22px }
+  .ff-foot-base nav { gap:22px }
+  .ff-footer .ff-mail { margin-top:3px }
 }
 @media(max-width:540px) {
   .ff-track .ff-card { flex-basis:57vw }
@@ -469,14 +510,14 @@ body {
   .ff-chips button { padding:8px 12px; font-size:13px }
 }
 @media(max-height:500px) {
-  .ff-thumbs { display:none }
+  .ff-stage { height:72vh }
   .ff-viewer { gap:3px; padding-block:3px }
   .ff-viewer p { font-size:12px }
   .ff-searchbar { position:static }
   .ff-profile aside { position:static }
   .ff-mobile-nav,.ff-dock { position:static }
   .ff-footer { padding-bottom:0 }
-  .ff-dialog:not(.ff-lightbox),.ff-filter-form { max-height:100dvh }
+  .ff-filter-form .ff-modal-foot { bottom:0 }
 }
 @media(hover:none) {
   .ff-rail-buttons { display:none }
