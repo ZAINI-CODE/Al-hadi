@@ -81,7 +81,7 @@ export default function BookingDetails() {
 
   const handleShare = async () => {
     setBusy('share');
-    const shareText = `Booking confirmation for ${booking.customerName} at ${booking.farmName || 'Al Hadi Farmhouse'} — ${booking.date}`;
+    const shareText = `Booking confirmation for ${booking.customerName} at ${booking.farmName || settings.businessName || 'Fun_Farmhouses'} — ${booking.date}`;
     try {
       const html2pdf = (await import('html2pdf.js')).default;
       const blob = await html2pdf()
