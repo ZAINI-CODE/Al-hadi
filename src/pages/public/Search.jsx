@@ -54,7 +54,7 @@ function FilterSheet({ focus, farms, filters, apply, close }) {
             <input inputMode="numeric" placeholder="Any budget" value={budget} data-focus={focus === 'budget'}
               onChange={e => change({ budget: digits(e.target.value, 8) })} />
           </label>
-          <div className="ff-chips">{['30000','50000','100000'].map(n =>
+          <div className="ff-chips">{['60000','65000','70000'].map(n =>
             <button type="button" key={n} aria-pressed={budget === n} onClick={() => change({ budget: budget === n ? '' : n })}>{Number(n).toLocaleString('en-PK')}</button>)}</div>
           {budget && <p>Places with prices on request are excluded.</p>}
         </section>
