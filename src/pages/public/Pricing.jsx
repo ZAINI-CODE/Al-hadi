@@ -1,3 +1,4 @@
+import { TIME_SLOTS, rateFor, NIGHT_EXTRA } from '../../services/constants';
 import { startingRate } from './directory';
 
 export function money(rate) {
@@ -15,11 +16,20 @@ export function Price({ farm }) {
   const period = Object.keys(periods).find(key => Number(farm.pricing[key]) === rate);
   return <span className="ff-price">
     <strong>{Number.isFinite(rate) && 'From '}{money(rate)}</strong>
-    {['event', 'day', 'night'].includes(period) && ' ' + periods[period].toLowerCase()}
+    {farm.pricing.evening ? ' per slot' : ['event', 'day', 'night'].includes(period) && ' ' + periods[period].toLowerCase()}
   </span>;
 }
 
 export default function Pricing({ farm }) {
+  if (farm.pricing.evening) return <>
+    <dl className="ff-rates ff-slot-rates">
+      {Object.entries(TIME_SLOTS).map(([key, slot]) => <div key={key}>
+        <dt><strong>{slot.label}</strong><small>{slot.timing}</small></dt>
+        <dd>{money(rateFor(farm.pricing, key))}</dd>
+      </div>)}
+    </dl>
+    <p>Night starts at midnight on your selected date. Its price includes the extra {money(NIGHT_EXTRA)}.</p>
+  </>;
   const known = Object.keys(periods).filter(key => Number(farm.pricing[key]) > 0);
   if (!known.length) return <p>Rates on request</p>;
   return <dl className="ff-rates">
