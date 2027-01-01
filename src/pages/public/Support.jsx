@@ -30,7 +30,7 @@ const questions = [
   ['How do I check a date?', 'Tap Enquire to open the calendar. Choose a date, then a time or Ask about all slots. Send the WhatsApp message for confirmation. The calendar does not show live availability.'],
   ['What does the starting price include?', 'Each slot lasts six hours. Morning runs from 10 AM to 4 PM and evening runs from 5 PM to 11 PM. The night slot runs from midnight to 6 AM on the selected date. Its displayed price already includes the extra Rs 5,000. Ask about catering and other extras separately.'],
   ['Which date should I pick for midnight?', 'For the night after Saturday evening, choose Sunday. The slot starts at 12 AM on Sunday and ends at 6 AM that morning. All times are in Lahore.'],
-  ['Where is the exact location?', 'Some listings only show a road or neighbourhood. Ask for the map pin and gate directions on WhatsApp before travelling.'],
+  ['Where is the exact location?', 'We keep exact addresses private. Enquire on WhatsApp and our team can share directions with you directly.'],
   ['Why did a farmhouse disappear after filtering?', 'The guest filter hides places with unconfirmed capacity. A maximum price hides places without a published rate. Clear the filters to see them again.'],
   ['How do I change my booking?', 'Use the changes and cancellations guide, then contact support with your booking reference, venue and date.'],
   ['How do I send feedback?', 'Open the farmhouse and choose Leave feedback. Choose a rating and topic, then send a private comment to our team. For help with a current visit, contact support directly.']
