@@ -1,3 +1,4 @@
+import { slotPricing } from '../../src/services/constants.js';
 import { randomUUID } from 'node:crypto';
 
 export const BRAND = 'Fun_Farmhouses';
@@ -78,7 +79,13 @@ export function validateDirectory(input, existing) {
     if (capacity !== '' && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100000)) fail('Check guest capacity.');
     if (!Array.isArray(farm.facilities) || farm.facilities.length > 48) fail('Check the facilities.');
     const pricing = {};
-    for (const key of ['morning', 'weekday', 'weekend', 'event', 'day', 'night']) {
+    if (farm.pricing?.evening !== undefined || previous?.pricing?.evening !== undefined) {
+      const rates = slotPricing(farm.pricing?.morning ?? '');
+      if (Object.keys(rates).some(key => Number(farm.pricing[key]) !== rates[key])) {
+        fail('Check the base slot price and night surcharge.');
+      }
+      Object.assign(pricing, rates);
+    } else for (const key of ['morning', 'weekday', 'weekend', 'event', 'day', 'night']) {
       const raw = farm.pricing?.[key] ?? '';
       if (raw !== '' && (!/^\d{1,8}$/.test(String(raw)) || Number(raw) < 1)) fail('Enter prices in whole rupees.');
       if (raw !== '' || ['morning', 'weekday', 'weekend'].includes(key)) pricing[key] = raw === '' ? '' : Number(raw);
