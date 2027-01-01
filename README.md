@@ -30,7 +30,7 @@ MultiVenue-Booking powers a farmhouse directory and one private booking dashboar
 
 ### Media
 
-Each listing accepts 25 JPG, PNG or WebP photos up to 12 MB each before resizing and four MP4 or WebM videos up to 50 MB each. Photos are resized on the device. The server authorizes direct uploads to a public Vercel Blob store. The directory stores URLs and captions in Redis.
+Each listing accepts 25 JPG, PNG or WebP photos up to 12 MB each before resizing and four MP4 or WebM videos up to 50 MB each. Photos are resized on the device. The server authorizes direct uploads to a public Vercel Blob store. The directory stores URLs and captions in PostgreSQL. Open guest pages check the directory version every minute and when the tab becomes visible.
 
 Upload only material that may be publicly accessible. Unsaved or removed uploads can still be accessed by URL. Remove unwanted files separately in Vercel Blob after checking that no listing uses them.
 
@@ -50,7 +50,7 @@ The tests use sample records and require no Redis credentials. The production fr
 
 ### Run the site and API together
 
-1. In Vercel, select the existing project or configure a development project. Use a separate Upstash Redis database for development. Check which database is attached before changing any records.
+1. In Vercel, select the existing project or configure a development project. Use separate PostgreSQL, Upstash Redis and Blob stores for development. Check which database is attached before changing any records.
 2. Configure the **Development** variables below. [`.env.example`](.env.example) lists the names without credentials.
 3. From the project directory, run the following commands. Choose the correct team and existing project when linking.
 
@@ -64,6 +64,7 @@ Open the local URL printed by the CLI. Visit `/api/settings` to check the public
 
 | Variable | Purpose |
 | --- | --- |
+| `POSTGRES_URL` | Private pooled PostgreSQL connection URL. Supabase supplies this through Vercel. |
 | `ADMIN_PASSWORD` | Strong, unique password for the shared staff login |
 | `ADMIN_SESSION_SECRET` | Independent random secret used to sign the seven-day session cookie |
 | `KV_REST_API_URL` or `UPSTASH_REDIS_REST_URL` | REST endpoint of the selected Redis database |
@@ -78,20 +79,27 @@ Generate a fresh session secret locally with `node -e "console.log(require('node
 
 To change the admin password, edit `ADMIN_PASSWORD` in the Vercel project’s Production environment and redeploy. Rotate `ADMIN_SESSION_SECRET` too if all existing sessions should end.
 
-## Recover existing data
+## Database and recovery
 
-**A Git checkout restores the application code.** The original database holds the operating data. If you are moving to a new computer, first identify the original Vercel project and Upstash database. A new empty database will show the default settings and no bookings.
+The source repository has no live customer records. Production uses a dedicated Supabase PostgreSQL database. Tables live in the private `farmhouse` schema with row-level security enabled. Keep the server connection in Production only. Never copy production variables into pull requests.
 
-| Where to look | What it contains |
+| Store | Records |
 | --- | --- |
-| GitHub | Source, commit history, app icons, configuration templates and tests |
-| Vercel | Project configuration, deployment history and environment variables |
-| Redis key `al_hadi_bookings` | Guest details, dates, slots, payments and notes |
-| Redis key `al_hadi_settings` | Original settings used until the first directory save |
-| Redis key `ff:directory:v1` | Farmhouses, rates, facilities, media references and shared settings |
-| Redis keys `ff:message:*` | Private feedback with automatic expiry |
-| Public Blob store | Uploaded photos, videos and logos |
-| Exported JSON | A snapshot of the booking list only |
+| PostgreSQL settings, venues, facilities and media | Shared details, revisions, prices, amenities and ordered image or video links |
+| PostgreSQL bookings | Venue, date, slot, private guest details, amounts and notes |
+| PostgreSQL feedback | Private messages with review status and expiry. Reads exclude expired messages, and Supabase Cron purges them daily. |
+| Upstash Redis | Login, submission and duplicate limits. Original directory and booking keys are retained as a historical copy only. |
+| Vercel Blob | Public media files |
+| Booking export | Private snapshot of bookings only |
+
+### Moving from Redis
+
+1. Back up PostgreSQL and Redis before changing the database connection. Stop legacy writers or deploy the migration guard first. Keep a separate backup of the public media.
+2. With matching source and destination credentials, run `node scripts/migrate.js --check`. It verifies an import and rolls it back when the schema is new. Check the selected databases before proceeding.
+3. Run `node scripts/migrate.js --apply` once to initialize a local development database. The production build runs this after the frontend succeeds. Verify the import in the deployment log. A transaction preserves IDs, media order, amounts and original feedback timestamps. Any comparison failure aborts the transaction.
+4. Existing installations are checked without reimporting Redis. After cutover, restore from a current PostgreSQL backup if needed. Returning to an old Redis release can lose later changes.
+
+To run the database integration test on Linux, create an empty disposable PostgreSQL database named `farmhouse_test` accessible to the current user via a local Unix socket. Run `TEST_PG_DATABASE=farmhouse_test npm test`. Use a fresh database for each run. Without the variable the suite skips the database test.
 
 To recover from a booking export, open **Admin → Backup**, export the current list first and keep the file private. Select a trusted JSON export and review the record count. **Replace bookings** overwrites the entire shared list. It does not merge records or restore settings. The server rejects empty files, duplicate IDs, repeated farmhouse, date and slot combinations, and malformed booking records. Use **Clear All Bookings** only when you intend to empty the database's booking list.
 
@@ -105,11 +113,11 @@ To recover from a booking export, open **Admin → Backup**, export the current 
 | Custom | Staff enter a start and end time |
 
 
-Older bookings without a farmhouse ID belong to `al-hadi`. Restore the original directory before importing a backup with other IDs. The server checks for duplicate slots by farmhouse and date. Different farmhouses can host events at the same time. Staff must check any custom hours against fixed bookings. Coordinate edits because each booking save writes the entire booking list.
+Older bookings without a farmhouse ID belong to `al-hadi`. Restore the original directory before importing a backup with other IDs. The server checks for duplicate slots by farmhouse and date. Different farmhouses can host events at the same time. Staff must check any custom hours against fixed bookings. A unique database constraint prevents duplicate slots during simultaneous requests. Backup restores run inside a transaction.
 
 ## Architecture and privacy
 
-React Router loads guest pages and private staff tools separately. Vite and Tailwind build the interface. Vercel Functions connect to Upstash Redis and authorize Blob uploads. The service worker skips all API requests. Live data requires an internet connection.
+React Router loads guest pages and private staff tools separately. Vite and Tailwind build the interface. Vercel Functions access PostgreSQL, use Upstash Redis for abuse prevention and authorize Blob uploads. The service worker skips all API requests. Live data requires an internet connection.
 
 | API | Access |
 | --- | --- |
@@ -134,7 +142,7 @@ React Router loads guest pages and private staff tools separately. Vite and Tail
 | Symptom | First check |
 | --- | --- |
 | Login or directory returns HTML | Run `npx vercel dev` so that the API routes are available. |
-| Empty dashboard on a new machine | Verify the selected Vercel project, environment and Redis database before importing anything. |
+| Empty dashboard on a new machine | Verify the selected Vercel project, environment and PostgreSQL connection before importing anything. |
 | Media changes fail to save | Check the public Blob connection and file limits. Keep the directory under 4.4 MB. |
 | Vercel reports `DEPLOYMENT_NOT_FOUND` | Check the project's active deployment and assigned domain. Verify the URL before adding it to GitHub About. |
 
