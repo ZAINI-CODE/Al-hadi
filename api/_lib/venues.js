@@ -1,3 +1,4 @@
+import { socialProfiles } from '../../src/services/socials.js';
 import { publicFarms } from '../../src/services/publicFarms.js';
 import { slotPricing } from '../../src/services/constants.js';
 import { randomUUID } from 'node:crypto';
@@ -107,17 +108,18 @@ export function validateDirectory(input, existing) {
   const logo = input.logo || '';
   if (logo && logo !== existing.logo && !validMedia(logo)) fail('Invalid logo.');
   return {
-    businessName: BRAND, whatsapp, logo, phone: text(input.phone || '', 36),
+    businessName: BRAND, whatsapp, logo, socials: socialProfiles(input.socials ?? existing.socials, true),
+    phone: text(input.phone || '', 36),
     defaultNote: text(input.defaultNote || '', 1800), farms, revision: randomUUID()
   };
 }
 
-export function guestDirectory({ farms, whatsapp, logo }) {
+export function guestDirectory({ farms, whatsapp, logo, socials }) {
   const listings = publicFarms(farms);
   // Two launch descriptions also included directions outside the address field.
   for (const farm of listings) {
     if (farm.id === 'sukh-saraye-farm') farm.description = farm.description.replace(' near the Bedian Interchange', '');
     if (farm.id === 'malik-farmhouse') farm.description = farm.description.replace(' at IVY Farms', '');
   }
-  return { businessName: BRAND, whatsapp, logo, farms: listings };
+  return { businessName: BRAND, whatsapp, logo, socials: socialProfiles(socials), farms: listings };
 }
