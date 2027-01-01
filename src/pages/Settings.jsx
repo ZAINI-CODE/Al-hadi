@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useData } from '../context/DataContext';
+import { defaultProfiles, networks, profileUrl } from '../services/socials';
 import { uploadMedia } from '../services/media';
 
 export default function Settings() {
   const { settings, updateSettings, pushToast } = useData();
-  const [draft, set] = useState(settings);
+  const [draft, set] = useState(() => ({ ...settings, socials: settings.socials ?? defaultProfiles }));
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
@@ -42,6 +43,19 @@ export default function Settings() {
         <label>Phone on booking slips<input type="tel" maxLength={36} value={draft.phone}
           onChange={e => set({ ...draft, phone: e.target.value })} /></label>
       </div>
+      <h2>Social profiles</h2>
+      <p>Enter your official profile link or @handle. Leave it blank to hide that icon in the footer.</p>
+      {Object.entries(networks).map(([key, network]) => {
+        const value = draft.socials?.[key] || '';
+        const url = profileUrl(key, value);
+        return <label key={key}>{network.label}
+          <input maxLength="500" autoCapitalize="none" spellCheck={false} value={value}
+            placeholder="@handle" aria-invalid={!!value.trim() && !url}
+            onChange={e => set({ ...draft, socials: { ...draft.socials, [key]: e.target.value } })} />
+          {url && <small>{url}</small>}
+          {value.trim() && !url && <small role="alert">Use a {network.label} profile, without a post or share link.</small>}
+        </label>;
+      })}
       <label>Default booking note<textarea rows="4" maxLength={1800} value={draft.defaultNote}
         onChange={e => set({ ...draft, defaultNote: e.target.value })} /></label>
       <div className="staff-actions">
