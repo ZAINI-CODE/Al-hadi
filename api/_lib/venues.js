@@ -78,10 +78,10 @@ export function validateDirectory(input, existing) {
     if (capacity !== '' && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100000)) fail('Check guest capacity.');
     if (!Array.isArray(farm.facilities) || farm.facilities.length > 48) fail('Check the facilities.');
     const pricing = {};
-    for (const key of ['morning', 'weekday', 'weekend']) {
+    for (const key of ['morning', 'weekday', 'weekend', 'event', 'day', 'night']) {
       const raw = farm.pricing?.[key] ?? '';
       if (raw !== '' && (!/^\d{1,8}$/.test(String(raw)) || Number(raw) < 1)) fail('Enter prices in whole rupees.');
-      pricing[key] = raw === '' ? '' : Number(raw);
+      if (raw !== '' || ['morning', 'weekday', 'weekend'].includes(key)) pricing[key] = raw === '' ? '' : Number(raw);
     }
     const photos = media(farm.photos, 25, false, previous?.photos);
     const videos = media(farm.videos, 4, true, previous?.videos);
