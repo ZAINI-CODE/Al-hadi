@@ -86,6 +86,7 @@ test('verify migration, isolation, stale edits, payment records and concurrency'
   assert.deepEqual(await readFeedback(sql, 0, 50, sample.createdAt + retention), []);
   const next = structuredClone(current);
   next.revision = 'second';
+  next.socials = { instagram: 'https://www.instagram.com/example' };
   next.farms[0].facilities.push('🏏 Cricket pitch');
   next.farms[0].photos.reverse();
   next.farms[1].listed = false;
@@ -94,6 +95,7 @@ test('verify migration, isolation, stale edits, payment records and concurrency'
   assert.equal(await sql.begin(tx => writeDirectory(tx, settings, current)), false);
   assert.deepEqual(await readDirectory(sql), next);
   assert.equal(guestDirectory(await readDirectory(sql)).farms.length, 2);
+  assert.deepEqual(guestDirectory(await readDirectory(sql)).socials, next.socials);
   const reserve = () => sql.begin(tx => saveBooking(tx, { ...payload, farmId: 'palm-house' }, false));
   const results = await Promise.allSettled([reserve(), reserve()]);
   assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
