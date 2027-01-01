@@ -10,23 +10,29 @@
 
 MultiVenue-Booking powers a farmhouse directory and one private booking dashboard. Guests compare venues, browse photos and video tours, and contact one WhatsApp number. Staff confirm dates and prices. Live availability, booking records and guest messages stay private.
 
-> **Example listings** use illustrated photos and video slideshows. Prices, locations, capacities and facilities are for demonstration. Replace them with verified details before offering a property.
+The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. The three illustrated examples remain hidden in the dashboard. Ask the team to confirm current rates, group size, facilities and the exact location before travelling.
 
 ## Explore the directory
 
 - Browse rotating highlights or pause them. Choose Garden, Terracotta or Midnight. The banner respects reduced-motion preferences.
 - Search by farmhouse or area. Filter by group size, starting rate in PKR and facility. Sort by lowest price or largest capacity.
-- Open a farmhouse to see its gallery, emoji facilities, morning and evening rates, directions for real listings and a prefilled WhatsApp enquiry.
+- Open a farmhouse to see its gallery, emoji facilities, rates by rental period, available location details and a prefilled WhatsApp enquiry.
 - Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
 
 ## Manage farmhouses
 
 1. Use your staff bookmark to sign in. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
-2. Enter the name, area, description, capacity and prices. Leave an unknown price blank for **On request**. Select facilities or add a custom label with an emoji.
+2. Enter the name, area, description and capacity. Choose the applicable rate periods (event, day, night, morning or weekday/weekend evening). Leave unknown prices blank for **On request**. Select facilities or add a custom label with an emoji.
 3. Add photos and tours. Set the first photo as the cover and write captions. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
 4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
 5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
 6. Assign each booking to a farmhouse, record payments, print or share a confirmation slip and export private backups.
+
+### Lahore directory
+
+The [launch catalogue](data/lahore.json) records the source page and photo checksums for each venue. Numbered titles are the original listing references. Search accepts both Barki and Burki. Venues without a confirmed capacity appear when the guest count is blank.
+
+The [one-time import](scripts/import-lahore.js) verified 72 photos, uploaded them to Vercel Blob and saved the directory and completion record together in PostgreSQL. The production build no longer runs this import. Edit live listings in **Farmhouses**. Changes appear on the next directory refresh without a deployment. A new checkout or redeploy leaves the saved listings in place.
 
 ### Media
 
@@ -86,6 +92,7 @@ The source repository has no live customer records. Production uses a dedicated 
 | Store | Records |
 | --- | --- |
 | PostgreSQL settings, venues, facilities and media | Shared details, revisions, prices, amenities and ordered image or video links |
+| PostgreSQL imports | Completed catalogue batches to prevent repeat imports |
 | PostgreSQL bookings | Venue, date, slot, private guest details, amounts and notes |
 | PostgreSQL feedback | Private messages with review status and expiry. Reads exclude expired messages, and Supabase Cron purges them daily. |
 | Upstash Redis | Login, submission and duplicate limits. Original directory and booking keys are retained as a historical copy only. |
