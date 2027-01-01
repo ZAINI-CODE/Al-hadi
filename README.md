@@ -14,9 +14,13 @@ The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. Th
 
 ## Explore the directory
 
-- Browse rotating highlights or pause them. Choose Garden, Terracotta or Midnight. The banner respects reduced-motion preferences.
-- Search by farmhouse or area. Filter by group size, starting rate in PKR and facility. Sort by lowest price or largest capacity.
+- Swipe through Bedian Road and Barki Road collections. Open the menu for Garden, Terracotta or Midnight. Motion follows the device’s reduced-motion setting.
+- Tap a heart to add a venue to [Saved places](https://fun-farmhouses.vercel.app/saved). Favourites and the selected theme stay in this browser. No guest account is required.
+- Search by farmhouse or area. Filter by category, group size, maximum starting rate in PKR and a combination of facilities. Sort by lowest price or largest capacity.
 - Open a farmhouse to see its gallery, emoji facilities, rates by rental period, available location details and a prefilled WhatsApp enquiry.
+- On phones, swipe farmhouse photos and tap to open the full gallery. On desktop, select a tile and browse with the arrow keys. Share a direct link with the system share menu or copy it.
+- Optional dates and group sizes are included in the WhatsApp draft. A date is a request only. Public pages never display live slots.
+- Visit the [Help centre](https://fun-farmhouses.vercel.app/help) for searchable questions, booking instructions, changes and privacy. [Contact support](https://fun-farmhouses.vercel.app/contact) prepares a WhatsApp message for the shared number. The guest sends it in WhatsApp.
 - Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
 
 ## Manage farmhouses
