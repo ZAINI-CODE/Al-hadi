@@ -2,7 +2,7 @@
   {
     "id": "chaudhry-farm-house",
     "name": "Chaudhry Farm House",
-    "area": "E3–E5, Lahore Greenz, Bedian Road, Lahore",
+    "area": "Bedian Road, Lahore",
     "description": "A pool alongside the garden gives your group space to swim or sit outside. Ask about the on-site cook when planning meals.",
     "capacity": "",
     "facilities": [
@@ -36,7 +36,7 @@
     "id": "sukh-saraye-farm",
     "name": "Sukh Saraye Farm",
     "area": "Barki Road, Lahore",
-    "description": "Gather on the lawn near the Bedian Interchange, then move to the pool terrace for a barbecue. Bedrooms and a kitchen are available on the property.",
+    "description": "Gather on the lawn, then move to the pool terrace for a barbecue. Bedrooms and a kitchen are available on the property.",
     "capacity": 300,
     "facilities": [
       "Swimming pool",
@@ -102,7 +102,7 @@
   {
     "id": "bayside-farmhouse",
     "name": "Bayside Farmhouse",
-    "area": "Kot Muhammad Hudiara, Barki Road, Lahore",
+    "area": "Barki Road, Lahore",
     "description": "The outdoor pool and lawn are lit after sunset. There’s parking on site for guests coming by car.",
     "capacity": "",
     "facilities": [
@@ -133,7 +133,7 @@
   {
     "id": "rung-villa-farmhouse",
     "name": "Rung Villa Farmhouse",
-    "area": "Orchard Green Farms, Bedian Road, Lahore",
+    "area": "Bedian Road, Lahore",
     "description": "Mango trees surround the grounds at Rung Villa. Plan a meal on the lawn or spend the afternoon by the pool.",
     "capacity": "",
     "facilities": [
@@ -207,7 +207,7 @@
   {
     "id": "hakim-farmhouse",
     "name": "Hakim Farmhouse",
-    "area": "Near Rangers Wing Headquarters, Bedian Road, Lahore",
+    "area": "Bedian Road, Lahore",
     "description": "A shaded pool sits beside the event lawn. The covered veranda offers a place to sit overlooking the grounds.",
     "capacity": "",
     "facilities": [
@@ -241,7 +241,7 @@
   {
     "id": "hill-view-garden-farmhouse",
     "name": "Hill View Garden Farmhouse",
-    "area": "4 km from BRB Canal, Barki Road, Lahore",
+    "area": "Barki Road, Lahore",
     "description": "The house faces a broad lawn with room to set up outdoor seating. Air conditioning is available indoors.",
     "capacity": "",
     "facilities": [
@@ -272,7 +272,7 @@
   {
     "id": "the-farmhouse",
     "name": "The Farmhouse",
-    "area": "Elite Villas, Bedian Road, Lahore",
+    "area": "Bedian Road, Lahore",
     "description": "An illuminated entrance leads to the lawn and indoor dining area. A refrigerator and filtered water are available for meals.",
     "capacity": "",
     "facilities": [
@@ -310,8 +310,8 @@
   {
     "id": "malik-farmhouse",
     "name": "Malik Farmhouse",
-    "area": "70/B, IVY Farms, Barki Road, Lahore",
-    "description": "A driveway and garden arch lead into the grounds at IVY Farms. The property offers indoor air conditioning and on-site parking.",
+    "area": "Barki Road, Lahore",
+    "description": "A driveway and garden arch lead into the grounds. The property offers indoor air conditioning and on-site parking.",
     "capacity": "",
     "facilities": [
       "Garden",
@@ -348,7 +348,7 @@
   {
     "id": "al-noor-farmhouse-marque",
     "name": "Al Noor Farmhouse & Marque",
-    "area": "DHA Phase 5, Bedian Road, Lahore",
+    "area": "Bedian Road, Lahore",
     "description": "The marquee has space for a wedding stage and indoor seating. Check which lighting, decor and meal arrangements come with your booking.",
     "capacity": "",
     "facilities": [
