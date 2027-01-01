@@ -110,8 +110,8 @@ export default function Farmhouses() {
         <label>Description<textarea rows="3" maxLength="900" value={draft.description} onChange={e => patch({ description: e.target.value })} /></label>
         <div className="staff-row">
           <label>Guest capacity<input type="number" min="1" max="100000" value={draft.capacity} onChange={e => patch({ capacity: e.target.value })} /></label>
-          {['morning', 'weekday', 'weekend'].map((key, i) => <label key={key}>
-            {['Morning', 'Weekday evening / night', 'Weekend evening / night'][i]} (PKR)
+          {['morning', 'weekday', 'weekend', 'event', 'day', 'night'].map((key, i) => <label key={key}>
+            {['Morning', 'Weekday evening / night', 'Weekend evening / night', 'Starting rate per event', 'Starting rate per day', 'Starting rate per night'][i]} (PKR)
             <input type="number" min="1" max="99999999" placeholder="On request" value={draft.pricing[key] ?? ''}
               onChange={e => patch({ pricing: { ...draft.pricing, [key]: e.target.value } })} />
           </label>)}
