@@ -1,0 +1,939 @@
+[
+  {
+    "id": "chaudhry-farm-house",
+    "name": "Chaudhry Farm House",
+    "area": "E3–E5, Lahore Greenz, Bedian Road, Lahore",
+    "description": "A pool alongside the garden gives your group space to swim or sit outside. Ask about the on-site cook when planning meals.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Wi-Fi",
+      "Parking",
+      "Air conditioning",
+      "Cook"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/chaudhry-farm-house",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/9b0c7404-9f1e-4162-90a3-29dc8ff74053_4.jpg",
+        "sha": "977e0db703d2ef608f727d705e7120766ad1223af42b94df8de4752ec23478fd",
+        "ext": "jpg",
+        "caption": "Outdoor swimming pool"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/9b0c7404-9f1e-4162-90a3-29dc8ff74053_1.jpg",
+        "sha": "4d8891c69e55c023e28e532f90d35a63ff913a8402bdd6bb7dc1f4011b6fe78f",
+        "ext": "jpg",
+        "caption": "Garden and farmhouse"
+      }
+    ]
+  },
+  {
+    "id": "sukh-saraye-farm",
+    "name": "Sukh Saraye Farm",
+    "area": "Barki Road, Lahore",
+    "description": "Gather on the lawn near the Bedian Interchange, then move to the pool terrace for a barbecue. Bedrooms and a kitchen are available on the property.",
+    "capacity": 300,
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "BBQ",
+      "Kitchen",
+      "Bedrooms",
+      "Air conditioning",
+      "Parking",
+      "Backup power"
+    ],
+    "pricing": {},
+    "source": "https://sukhsarayefarm.com/",
+    "photos": [
+      {
+        "url": "https://sukhsarayefarm.com/images/farm_13.jpg",
+        "sha": "87b7de91649f47f7960c6469fda822416bd63bf3670ad6a253e8334279ffcd51",
+        "ext": "jpg",
+        "caption": "Pool and terrace"
+      },
+      {
+        "url": "https://sukhsarayefarm.com/images/farm_1.jpg",
+        "sha": "02b026ade71cf412076f4559000adb4625354eaa9435e516422c1007e7dc60d2",
+        "ext": "jpg",
+        "caption": "Bedroom at Sukh Saraye"
+      }
+    ]
+  },
+  {
+    "id": "ahmed-farmhouse",
+    "name": "Ahmed Farmhouse",
+    "area": "Bedian Road, Lahore",
+    "description": "Choose between two lawns for an outdoor wedding. The smaller lawn hosts up to 400 guests and the larger one takes up to 700. The starting price is for the smaller lawn.",
+    "capacity": 700,
+    "facilities": [
+      "Garden"
+    ],
+    "pricing": {
+      "event": 165000
+    },
+    "source": "https://www.shadiyana.pk/wedding-venues/ahmed-farmhouse",
+    "photos": [
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/undefined/lahore/Ahmed-Farmhouse/1760551567141-media.webp",
+        "sha": "ed6725c6dbf91ff510d5aad4f744d9847726d8e723aea58508ab6252606478c2",
+        "ext": "webp",
+        "caption": "Garden and farmhouse"
+      },
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/undefined/lahore/Ahmed-Farmhouse/1760447735047-media.webp",
+        "sha": "684ca8012283efc47ce0ee3b8ae0d275ce440a4febd24b7f53dbe164d7c93e98",
+        "ext": "webp",
+        "caption": "Entrance at dusk"
+      },
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/undefined/lahore/Ahmed-Farmhouse/1760551575807-media.webp",
+        "sha": "f636b559227aa18080686e7d2368c2d7ac68d1bfad6eba16718d081492961e47",
+        "ext": "webp",
+        "caption": "Aerial view of the lawns"
+      }
+    ]
+  },
+  {
+    "id": "bayside-farmhouse",
+    "name": "Bayside Farmhouse",
+    "area": "Kot Muhammad Hudiara, Barki Road, Lahore",
+    "description": "The outdoor pool and lawn are lit after sunset. There’s parking on site for guests coming by car.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Parking",
+      "Wi-Fi"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/bayside-farmhouse",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/3a0959f8-ab22-4edd-913e-498c175cafbd_5.jpg",
+        "sha": "6fac8950f250ab1059f893ed37683cbd965dc17912839b65b01803cd52f863bb",
+        "ext": "jpg",
+        "caption": "Illuminated pool"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/3a0959f8-ab22-4edd-913e-498c175cafbd_3.jpg",
+        "sha": "cbdb1d35029edf5d47c50bc2a1c9a8c570a90a586b87ba1e7e66337caa3583c5",
+        "ext": "jpg",
+        "caption": "Lawn after sunset"
+      }
+    ]
+  },
+  {
+    "id": "rung-villa-farmhouse",
+    "name": "Rung Villa Farmhouse",
+    "area": "Orchard Green Farms, Bedian Road, Lahore",
+    "description": "Mango trees surround the grounds at Rung Villa. Plan a meal on the lawn or spend the afternoon by the pool.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Swimming pool",
+      "BBQ"
+    ],
+    "pricing": {},
+    "source": "https://rungvillafarmhouse.com/",
+    "photos": [
+      {
+        "url": "https://rungvillafarmhouse.com/wp-content/uploads/2026/06/IMG_6773-768x512.jpg",
+        "sha": "fae2f2aca70103a048a4557c5c54d75dfb5cf2349bbf343b12c072138121ca3d",
+        "ext": "jpg",
+        "caption": "Tables on the lawn"
+      },
+      {
+        "url": "https://rungvillafarmhouse.com/wp-content/uploads/2026/06/IMG_7006-768x512.jpg",
+        "sha": "bb37718df381ca9de54fe08c77d613f8354201bd673b9fd9ccdff2de4a13aae2",
+        "ext": "jpg",
+        "caption": "Evening gathering"
+      },
+      {
+        "url": "https://rungvillafarmhouse.com/wp-content/uploads/2026/06/IMG_6784-768x512.jpg",
+        "sha": "86708283dea37c0bd5eb2828e1081b1800f3ca5b607601af2724134ac0a1f2f1",
+        "ext": "jpg",
+        "caption": "Entrance gate"
+      }
+    ]
+  },
+  {
+    "id": "rosa-vista-farmhouse",
+    "name": "Rosa Vista Farmhouse",
+    "area": "Barki Road, Lahore",
+    "description": "An outdoor wedding venue with a lawn and marquee. Ask for a quote for your guest count, menu and setup. The starting venue charge excludes catering.",
+    "capacity": 700,
+    "facilities": [
+      "Garden",
+      "Wedding marquee",
+      "Bridal room",
+      "Wheelchair access",
+      "Parking",
+      "Washrooms",
+      "Backup power"
+    ],
+    "pricing": {
+      "event": 120000
+    },
+    "source": "https://www.shadiyana.pk/wedding-venues/rosa-vista-farmhouse",
+    "photos": [
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/venues/lahore/RosaVistaFarmhouse/WhatsApp%20Image%202023-07-17%20at%2012.16.46%20PM.webp",
+        "sha": "13125a0ca43ee7e87dc94eb016f284feb31d5020ae2c26e88b261ef3963f46a9",
+        "ext": "webp",
+        "caption": "Evening wedding setup"
+      },
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/venues/lahore/RosaVistaFarmhouse/WhatsApp%20Image%202023-07-17%20at%2012.13.16%20PM.webp",
+        "sha": "76112877591009055c3f533625dc81f7d126c1415c7966389acfdec6113aaea6",
+        "ext": "webp",
+        "caption": "Open lawn"
+      },
+      {
+        "url": "https://d10gxw1e8w7mt0.cloudfront.net/venues/lahore/RosaVistaFarmhouse/WhatsApp%20Image%202023-07-17%20at%2012.17.20%20PM.webp",
+        "sha": "9e63979c0fb4be4fbbbf40b6e00eec5bc1c1ae6e6f12a5690901cbf453f12a99",
+        "ext": "webp",
+        "caption": "Decorated canopy"
+      }
+    ]
+  },
+  {
+    "id": "hakim-farmhouse",
+    "name": "Hakim Farmhouse",
+    "area": "Near Rangers Wing Headquarters, Bedian Road, Lahore",
+    "description": "A shaded pool sits beside the event lawn. The covered veranda offers a place to sit overlooking the grounds.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Washrooms"
+    ],
+    "pricing": {},
+    "source": "https://eventaffairs.pk/item/hakim-farmhouse/",
+    "photos": [
+      {
+        "url": "https://eventaffairs.pk/wp-content/uploads/2023/09/WhatsApp-Image-2022-07-14-at-1.32.57-AM-1-450x350.jpeg",
+        "sha": "ff03d171ffd814425a399259c9d55e0214fcccb8b44fa784b60e4d9ed98a6a8e",
+        "ext": "jpg",
+        "caption": "Covered pool area"
+      },
+      {
+        "url": "https://eventaffairs.pk/wp-content/uploads/2023/09/WhatsApp-Image-2022-07-14-at-1.32.56-AM-1-450x350.jpeg",
+        "sha": "ce1a9d22d3ec24944ac1de99e1299afa5baeb2be77bc5845447ec901521dbc11",
+        "ext": "jpg",
+        "caption": "Lawn from above"
+      },
+      {
+        "url": "https://eventaffairs.pk/wp-content/uploads/2023/09/WhatsApp-Image-2022-07-14-at-1.32.56-AM-450x350.jpeg",
+        "sha": "ba75c4cf31456c344ebaeef3c99e0cb419403c2973514589b919d88e04c13ad0",
+        "ext": "jpg",
+        "caption": "Farmhouse veranda"
+      }
+    ]
+  },
+  {
+    "id": "hill-view-garden-farmhouse",
+    "name": "Hill View Garden Farmhouse",
+    "area": "4 km from BRB Canal, Barki Road, Lahore",
+    "description": "The house faces a broad lawn with room to set up outdoor seating. Air conditioning is available indoors.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Parking",
+      "Wi-Fi",
+      "Air conditioning"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/hill-view-garden-farmhouse-barki-road-lahore",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/de4b36eb-2df7-4adf-a15f-d6886943fd18_6.jpg",
+        "sha": "d3b27912541d6215d5dd8ac80d30cef5d0a6de5b0232de1955be0a71fa032f5d",
+        "ext": "jpg",
+        "caption": "Garden and house"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/de4b36eb-2df7-4adf-a15f-d6886943fd18_4.jpg",
+        "sha": "0241f85156b1e5873b2619a5566344d57fd09e6ad661226411c47d5f7ed3dcb9",
+        "ext": "jpg",
+        "caption": "View across the lawn"
+      }
+    ]
+  },
+  {
+    "id": "the-farmhouse",
+    "name": "The Farmhouse",
+    "area": "Elite Villas, Bedian Road, Lahore",
+    "description": "An illuminated entrance leads to the lawn and indoor dining area. A refrigerator and filtered water are available for meals.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Kitchen",
+      "Filtered water",
+      "Wi-Fi",
+      "Refrigerator"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/the-farmhouse",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/5918d8ad-cee0-446d-8d06-174d98da01f4_10.jpg",
+        "sha": "0d16eaa4690b8ec008224c6197cc01cd6e45016ad8f91a62b1cd67adbe4e6f63",
+        "ext": "jpg",
+        "caption": "Lit entrance"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/5918d8ad-cee0-446d-8d06-174d98da01f4_1.jpg",
+        "sha": "05d3dbfc5662121cc583b1499cac06968a8df22aa01ee6eca0e01ad38512a385",
+        "ext": "jpg",
+        "caption": "Event seating on the lawn"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/5918d8ad-cee0-446d-8d06-174d98da01f4_7.jpg",
+        "sha": "842cc6d66eee91e0e00ada77b52a4aecf665092c58bcd5a88105d9a6acfbbee5",
+        "ext": "jpg",
+        "caption": "Dining hall"
+      }
+    ]
+  },
+  {
+    "id": "malik-farmhouse",
+    "name": "Malik Farmhouse",
+    "area": "70/B, IVY Farms, Barki Road, Lahore",
+    "description": "A driveway and garden arch lead into the grounds at IVY Farms. The property offers indoor air conditioning and on-site parking.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Parking",
+      "Air conditioning",
+      "Filtered water",
+      "Wi-Fi"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/malik-farmhouse",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/6a0f4b13-7c73-4f65-bce3-427cfbcf4c9d_10.jpg",
+        "sha": "275b6d5d1cecb87e2e920c048998aeb6f4036e5591cd5389923fc7ab865e651f",
+        "ext": "jpg",
+        "caption": "Decorated walkway"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/6a0f4b13-7c73-4f65-bce3-427cfbcf4c9d_8.jpg",
+        "sha": "e6d26ab2fb6c2bebacc05afe04e3ac622f5c6cc0ec3ffe4bd2cfec17d4c6b70d",
+        "ext": "jpg",
+        "caption": "Farmhouse driveway"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/6a0f4b13-7c73-4f65-bce3-427cfbcf4c9d_9.jpg",
+        "sha": "9328ded7a3dc31b98627d7d4da81e46b553862dd9ebc6c79677bb59fbe23efb7",
+        "ext": "jpg",
+        "caption": "Garden arch"
+      }
+    ]
+  },
+  {
+    "id": "al-noor-farmhouse-marque",
+    "name": "Al Noor Farmhouse & Marque",
+    "area": "DHA Phase 5, Bedian Road, Lahore",
+    "description": "The marquee has space for a wedding stage and indoor seating. Check which lighting, decor and meal arrangements come with your booking.",
+    "capacity": "",
+    "facilities": [
+      "Wedding marquee",
+      "Event hall",
+      "Wi-Fi",
+      "Air conditioning",
+      "Backup power",
+      "Cook"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/al-noor-farmhouse-marque",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/4b34ed7d-b3ec-4a63-8979-a1e56f284b9f_4.jpg",
+        "sha": "aab53ac8bf0d3ae23b39ae824533a1bf921011517447c299a82a8d359f762c48",
+        "ext": "jpg",
+        "caption": "Outdoor lighting"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/4b34ed7d-b3ec-4a63-8979-a1e56f284b9f_2.jpg",
+        "sha": "97f6da00aff8d7495a6c26642858220475a0f90de80eae5b2cc550959e3bb3bb",
+        "ext": "jpg",
+        "caption": "Wedding stage"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/4b34ed7d-b3ec-4a63-8979-a1e56f284b9f_1.jpg",
+        "sha": "655b7bba0d4b1788cd0b500df68c807ba87ff8ea4a5356437e22c1fe28c54c5a",
+        "ext": "jpg",
+        "caption": "Stage lighting and decor"
+      }
+    ]
+  },
+  {
+    "id": "lahore-farmhouses",
+    "name": "Lahore Farmhouses",
+    "area": "Bedian Road, Lahore",
+    "description": "A fountain marks the approach to the garden. Separate dining and sitting rooms give guests space to gather indoors.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Lounge",
+      "Wi-Fi",
+      "Cook",
+      "Filtered water",
+      "Refrigerator"
+    ],
+    "pricing": {
+      "night": 30000
+    },
+    "source": "https://www.staezy.pk/hostel/lahore-farmhouses",
+    "photos": [
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/77dc4ccd-72d4-495b-9a12-e7ce9debdf57_4.jpg",
+        "sha": "ee9bdfdca32e11f3fd4cf4912602397f0bca708ed4d9a0c8e71c4561b722fede",
+        "ext": "jpg",
+        "caption": "Fountain and garden drive"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/77dc4ccd-72d4-495b-9a12-e7ce9debdf57_6.jpg",
+        "sha": "1ba3c24c6695688364a93d93f18effcbd7a71be7c38d4ba38e054681bf2cb37b",
+        "ext": "jpg",
+        "caption": "Indoor dining room"
+      },
+      {
+        "url": "https://pub-3308db9115814dc1934aaddf60c62033.r2.dev/77dc4ccd-72d4-495b-9a12-e7ce9debdf57_1.jpg",
+        "sha": "c4a0a613fe2b5b77d8c4991c8108f0a9b635072b9ce9f5db6bf1821bfc94304d",
+        "ext": "jpg",
+        "caption": "Sitting room"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-232",
+    "name": "Bedian Road Farmhouse 232",
+    "area": "Bedian Road, Lahore",
+    "description": "A swimming pool opens onto the lawn of this 8-kanal property. The house has one bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 45000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-232/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2022-04-04-at-6.11.04-PM-1.jpeg",
+        "sha": "2e7b0cad15556ab51f48eb09578bb880a18e0c7625b0cb2eb9205a8ea0974eea",
+        "ext": "jpg",
+        "caption": "Pool beside the lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2022-03-01-at-4.22.31-PM-2.jpeg",
+        "sha": "5644009aa3d6d43a0cfe326da74b6a48cf9334d48daad81066b715d24e27ceac",
+        "ext": "jpg",
+        "caption": "Open lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2022-03-01-at-4.19.42-PM-1.jpeg",
+        "sha": "038f774fac45297f9e64bd4153604a0d99e8acab38e29b35e293d0808eb05062",
+        "ext": "jpg",
+        "caption": "Courtyard from above"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-243",
+    "name": "Bedian Road Farmhouse 243",
+    "area": "Bedian Road, Lahore",
+    "description": "The lawn runs along the front of the house on this 8-kanal plot. Inside there’s a sitting area, one bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Lounge",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 50000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-243/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/07/WhatsApp-Image-2021-04-26-at-8.23.34-PM.jpeg",
+        "sha": "ed401e1d389a2e30a59cd7b95f2e85cad01384a30d448a890c42794c11b82288",
+        "ext": "jpg",
+        "caption": "Front garden"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/07/WhatsApp-Image-2021-04-26-at-8.23.35-PM-1.jpeg",
+        "sha": "c9fed94838ec73c685643e301614c33a8adee74e767674b038683eecda1191f5",
+        "ext": "jpg",
+        "caption": "View across the lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/07/WhatsApp-Image-2021-04-26-at-8.23.36-PM-1.jpeg",
+        "sha": "fa957aa431f65520efa949cf74d54fa683a644e1aa7ad207eb1e40b3aa56d5c9",
+        "ext": "jpg",
+        "caption": "Lounge armchairs"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-234",
+    "name": "Bedian Road Farmhouse 234",
+    "area": "Bedian Road, Lahore",
+    "description": "A red-carpet approach leads to a brick farmhouse on 15 kanals. The property has an event lawn, a bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 120000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-234/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/12804717_815545055257579_6080246590691842983_n.jpg",
+        "sha": "5b3fa6170d81385e4695e6f3198651dd7ea1a2211cc3f3725868dea245305ccb",
+        "ext": "jpg",
+        "caption": "Red-carpet entrance"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/IMG_3525-scaled.jpg",
+        "sha": "01a0fefd32853db2e02898d9f0862322dd581653cc4960e2f33ce01704d75606",
+        "ext": "jpg",
+        "caption": "Lawn beside the house"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/IMG_3531-scaled.jpg",
+        "sha": "0568d1a4a1a8d7dac2bd54c706f666595969c3498401d8128632f885fe3f9be6",
+        "ext": "jpg",
+        "caption": "Brick exterior"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-228",
+    "name": "Bedian Road Farmhouse 228",
+    "area": "Bedian Road, Lahore",
+    "description": "A red gazebo sits at the edge of a tree-lined lawn. The 15-kanal grounds include a house with one bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Gazebo",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 120000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-228/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/ksr8.jpeg",
+        "sha": "4f68398995dc288465a95695fc29a7854c070124efb2e12ffd5045e9dd2c1f14",
+        "ext": "jpg",
+        "caption": "Aerial view of the lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/ksr6.jpeg",
+        "sha": "b773620e032ec05f4971b86c529180c28db9a9463b5aeacaa2f5b05112c88952",
+        "ext": "jpg",
+        "caption": "Red gazebo"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/ksr5.jpeg",
+        "sha": "f621a8ecd96096dc890a5f50b642cf49e75582348ef8503a7e68c87582431e01",
+        "ext": "jpg",
+        "caption": "Trees along the garden boundary"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-219",
+    "name": "Bedian Road Farmhouse 219",
+    "area": "Bedian Road, Lahore",
+    "description": "Flower beds and mature trees line the paved approach to this 8-kanal garden. One bedroom and a bathroom are available indoors.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 65000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-219/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/12301673_927734877275362_7991912265325885623_n.jpg",
+        "sha": "db771ce053fb6ce45d2efccfe5055ebf702abc94aa298dddc81bda40d870a6bb",
+        "ext": "jpg",
+        "caption": "Garden flower beds"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/22154410_1835143866798484_4858478543404246716_n.jpg",
+        "sha": "4ec3259da26126638a78d786342d682ff0dc485033f3eb282548fbed90d47422",
+        "ext": "jpg",
+        "caption": "Shade trees"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/12289697_927734870608696_4850775831390644323_n.jpg",
+        "sha": "2aa7f3b793633e8747dc620b0db1b666efcdf5e9fcf568c17ff2b504ae2ebcca",
+        "ext": "jpg",
+        "caption": "Paved approach"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-212",
+    "name": "Bedian Road Farmhouse 212",
+    "area": "Bedian Road, Lahore",
+    "description": "This 10-kanal property has an outdoor pool and an indoor lounge with colourful seating. Ask about the hours for day and overnight use.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Lounge",
+      "Washrooms"
+    ],
+    "pricing": {
+      "day": 50000,
+      "night": 50000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-212/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/FLORA-FARMHOUSE-4.jpeg",
+        "sha": "c8a31f0ad45425764a8db0f2fef6addd8f2b793970847268434969a15d4e929a",
+        "ext": "jpg",
+        "caption": "Swimming pool"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/FLORA-FARMHOUSE-2.jpeg",
+        "sha": "effad2620d60134f7e3a33339568608bcd2f133c35583ba254def09a4c78805a",
+        "ext": "jpg",
+        "caption": "View of the house"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/FLORA-FARMHOUSE-3.jpeg",
+        "sha": "7b6abae34a23267017bf142d8e43cecea6e7a4317c1ddc4e0e40809e6abc314e",
+        "ext": "jpg",
+        "caption": "Lounge seating"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-210",
+    "name": "Bedian Road Farmhouse 210",
+    "area": "Bedian Road, Lahore",
+    "description": "A daybed faces the lawn in front of the house. The 15-kanal grounds also include a pool, a bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 100000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-210/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2022-04-08-at-4.01.13-PM-1.jpeg",
+        "sha": "f3911b9369d385d6d2cb66938c2f7cfc3943150acae2beab60d1ee90ddecb124",
+        "ext": "jpg",
+        "caption": "Daybed in the garden"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2021-04-06-at-6.43.56-AM.jpeg",
+        "sha": "ecb45f6c2abb1371d173d587dd0f5475f48c4850231e0e9a4186821bda241c17",
+        "ext": "jpg",
+        "caption": "Pool area"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2021-04-06-at-6.44.27-AM.jpeg",
+        "sha": "d438ef2f207210f3fbfe6dc401938f2ddd2a7cabedef3878daa707e26e94a3df",
+        "ext": "jpg",
+        "caption": "Farmhouse exterior"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-207",
+    "name": "Bedian Road Farmhouse 207",
+    "area": "Bedian Road, Lahore",
+    "description": "Palms line the garden walk on this 13-kanal property. Guests can use the pool, one bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Swimming pool",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 85000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-207/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/93073e15-43d8-4022-9473-c6336a95ec44-1-1.jpg",
+        "sha": "e8e8b8a5ef401260ff2562b9cf680014c95ee6994a1b02d39b79e45c74a6d121",
+        "ext": "jpg",
+        "caption": "Palm-lined lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/6ebb412f-a4e5-43d7-a3dc-e323d8747a1e-1.jpg",
+        "sha": "b262ae947a93987adc8798c94efef4d74a6cfc8e87f19d55fba5a6d86da61908",
+        "ext": "jpg",
+        "caption": "Outdoor pool"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2022-04-23-at-1.01.46-AM.jpeg",
+        "sha": "f6ef532bc94583213cb85f062c065366fab2202c293373e196173023a1fe7bd9",
+        "ext": "jpg",
+        "caption": "Path through the garden"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-201",
+    "name": "Bedian Road Farmhouse 201",
+    "area": "Bedian Road, Lahore",
+    "description": "A broad lawn fills the centre of this 12-kanal property. The house has two bedrooms and two bathrooms for overnight groups.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Swimming pool",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "night": 170000,
+      "event": 170000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-201/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/BRISTOL-FARMHOUSE-1.jpeg",
+        "sha": "f4afaebd51706f43210de80b5f8acc5af0b193c4bd4a61268e1b79fad23e6546",
+        "ext": "jpg",
+        "caption": "Lawn and boundary gates"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/BRISTOL-FARMHOUSE-3.jpeg",
+        "sha": "3e8f0dd040b200b351781174b9f1a0239c654fcf526f486f2423e1b137d15539",
+        "ext": "jpg",
+        "caption": "View along the lawn"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-196",
+    "name": "Bedian Road Farmhouse 196",
+    "area": "Bedian Road, Lahore",
+    "description": "A lit path leads across the grounds of this 25-kanal venue. Guests can swim outside or play billiards indoors next to the lounge.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Indoor games",
+      "Lounge",
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 200000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-196/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/unnamed.jpg",
+        "sha": "dd465f4a2abc26fe8db7a94b74d39bdf38a64ba70c5d7b792d0075897bb603c1",
+        "ext": "jpg",
+        "caption": "Illuminated garden path"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/unnamed-5.jpg",
+        "sha": "9e030f465552ee5e5c07d774efd44e89e9f34fd448b45e7f3bb9710435ed49f1",
+        "ext": "jpg",
+        "caption": "Billiards table"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/unnamed-4.jpg",
+        "sha": "f969c32e806eeff072d725df8a9045178ea4c3570c7248ca49f215f94854866d",
+        "ext": "jpg",
+        "caption": "Indoor lounge"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-195",
+    "name": "Bedian Road Farmhouse 195",
+    "area": "Bedian Road, Lahore",
+    "description": "An 8-kanal garden surrounds a red-roofed bungalow. A stone driveway leads up to the house, which has one bedroom and two bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 125000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-195/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2025-11-25-at-5.16.25-PM.jpeg",
+        "sha": "d2e6dc9d2decb879b18360409e5baece3fe7d72e45344491ff8489ecefc3aa51",
+        "ext": "jpg",
+        "caption": "Bungalow and lawn"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2025-11-25-at-5.16.26-PM-1.jpeg",
+        "sha": "b6aeedf6b3cd468e1d13b91f2f065589c2e4612d20f7ef77eac824aa50d406cf",
+        "ext": "jpg",
+        "caption": "Stone driveway"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/WhatsApp-Image-2025-11-25-at-5.16.26-PM.jpeg",
+        "sha": "69a8b567eeeb93121473ef783ec92874d652d1da65d53fde2228d3aaab3a792f",
+        "ext": "jpg",
+        "caption": "Garden view"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-191",
+    "name": "Bedian Road Farmhouse 191",
+    "area": "Bedian Road, Lahore",
+    "description": "Move between the lawn, swimming pool and indoor lounge on this 10-kanal property. The house includes one bedroom and one bathroom.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Garden",
+      "Lounge",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "event": 120000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-191/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/unnamed-3-1.webp",
+        "sha": "2fa521cf749703dfba7b476295fe96907f65b138932872915ee4ce69e0f170ed",
+        "ext": "webp",
+        "caption": "Lawn in front of the farmhouse"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2026/06/unnamed-5-1.webp",
+        "sha": "134bdab94555847c4e380ccc71d4b7b1b57fb76bdb59896da9a9c652609e6eeb",
+        "ext": "webp",
+        "caption": "Lounge seating"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-08",
+    "name": "Bedian Road Farmhouse 08",
+    "area": "Bedian Road, Lahore",
+    "description": "A tree-lined path opens onto the garden at this 20-kanal venue. For larger gatherings, ask how much lawn space your seating plan will need.",
+    "capacity": 400,
+    "facilities": [
+      "Garden",
+      "Swimming pool",
+      "Air conditioning",
+      "Wi-Fi",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "night": 175000,
+      "event": 175000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-08/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2024/09/WhatsApp-Image-2021-02-05-at-3.43.57-PM.jpeg",
+        "sha": "1884db484f63920089db28c473e69eb269296aae5b159e2547166d37f38f42d9",
+        "ext": "jpg",
+        "caption": "Landscaped entrance"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2024/09/WhatsApp-Image-2021-02-05-at-3.43.56-PM.jpeg",
+        "sha": "ef6a7240147e56f40d86928ae01d039db8b3145af7a077d732ff508eb7439258",
+        "ext": "jpg",
+        "caption": "Open garden"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2024/09/WhatsApp-Image-2021-02-05-at-3.43.56-PM-2.jpeg",
+        "sha": "9bb2787c6ca0fca7548ae1f406674929cc08d8aa42d9510860f1515bae1fbb0a",
+        "ext": "jpg",
+        "caption": "Tree-lined path"
+      }
+    ]
+  },
+  {
+    "id": "bedian-road-farmhouse-04",
+    "name": "Bedian Road Farmhouse 04",
+    "area": "Bedian Road, Lahore",
+    "description": "Poolside seating and an indoor billiards table give guests two places to unwind. This 10-kanal house has two bedrooms and four bathrooms.",
+    "capacity": "",
+    "facilities": [
+      "Swimming pool",
+      "Indoor games",
+      "Garden",
+      "Bedrooms",
+      "Washrooms"
+    ],
+    "pricing": {
+      "night": 100000,
+      "event": 100000
+    },
+    "source": "https://venuehub.pk/venues/bedian-road-farmhouse-04/",
+    "photos": [
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/WhatsApp-Image-2019-02-25-at-7.57.26-PM-1024x768-1.jpeg",
+        "sha": "d17b2684d433061d4dca167d5501f0018260a004f39b673a65565264356fc689",
+        "ext": "jpg",
+        "caption": "Pool and seating"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/WhatsApp-Image-2022-04-04-at-12.47.55-PM.jpeg",
+        "sha": "49c35b337b3038a5034339ad1734b0dd354b9b5b897891a3bdc245fc7dcf08ad",
+        "ext": "jpg",
+        "caption": "Billiards room"
+      },
+      {
+        "url": "https://venuehub.pk/wp-content/uploads/2025/03/WhatsApp-Image-2022-04-04-at-12.48.10-PM.jpeg",
+        "sha": "560d12b78bae28b3ffa644e4684194e6ffcd298791878141276789a4ffc27d46",
+        "ext": "jpg",
+        "caption": "Chairs in the garden"
+      }
+    ]
+  }
+]
