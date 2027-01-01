@@ -15,6 +15,7 @@ test('guest pages omit map links and staff shortcuts', () => {
     .filter(name => name.endsWith('.jsx')).map(name => 'src/pages/public/' + name);
   for (const path of ['src/layouts/PublicLayout.jsx', 'index.html', 'public/manifest.json', 'README.md', ...pages]) {
     const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    if (path.endsWith('.jsx')) assert.doesNotMatch(source, /<dialog\b|showModal\(|aria-haspopup="dialog"/i, path);
     assert.doesNotMatch(source, /google\.com\/maps|maps\.(?:app\.goo\.gl|google\.|apple\.)|href=["']geo:/i, path);
     assert.doesNotMatch(source, /\/admin(?:\b|\/)|admin preview|staff sign[\s-]?in/i, path);
   }
