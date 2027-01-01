@@ -1,3 +1,5 @@
+import { publicArea, publicRoad } from '../../services/publicFarms.js';
+
 export const categories = ['All farms', 'Pools', 'Gardens', 'Weddings', 'Overnight', 'BBQ', 'Indoor games'];
 export const empty = { q: '', guests: '', budget: '', category: '', sort: '', amenities: [] };
 const normalize = text => text.toLowerCase().replace(/\bburki\b/g, 'barki')
@@ -42,7 +44,7 @@ export function results(farms, filters) {
   const { q, budget, guests, amenities, category, sort } = filters;
   const terms = normalize(q).split(/\s+/);
   const matches = farms.filter(farm => {
-    const haystack = normalize([farm.name, farm.area, ...farm.facilities].join(' '));
+    const haystack = normalize([farm.name, publicArea(farm.area), ...farm.facilities].join(' '));
     return farm.listed && terms.every(word => haystack.includes(word))
       && (!guests || Number(farm.capacity) >= Number(guests))
       && (!budget || startingRate(farm) <= Number(budget))
@@ -55,5 +57,5 @@ export function results(farms, filters) {
 }
 
 export function areaFor(farm) {
-  return farm.area.match(/\b(Bedian|Barki|Burki) (Road|Rd)\b/i)?.[0].replace(/burki/i, 'Barki').replace(/rd$/i, 'Road') || farm.area;
+  return publicRoad(farm.area);
 }
