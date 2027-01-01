@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import postgres from 'postgres';
+import { importLahore, mergeCatalogue, readPhoto } from '../scripts/import-lahore.js';
+import catalogue from '../data/lahore.json' with { type: 'json' };
+import { validateDirectory } from '../api/_lib/venues.js';
 import { initialFarms, guestDirectory } from '../api/_lib/venues.js';
 import { readDirectory, writeDirectory } from '../api/_lib/directory.js';
 import { readBookings, saveBooking, replaceBookings, readFeedback, retention, setReviewed } from '../api/_lib/records.js';
@@ -26,6 +29,36 @@ test('legacy import assigns old bookings and excludes expired messages', async (
   assert.deepEqual(copy.feedback, [sample]);
   assert.deepEqual(copy.settings.farms, initialFarms());
   await assert.rejects(sourceSnapshot({ ...source, get: async k => k === 'al_hadi_bookings' ? {} : null }));
+});
+
+const photos = catalogue.flatMap(f => f.photos);
+const urls = new Map(photos.map(p => [p.sha, `https://test.public.blob.vercel-storage.com/venues/lahore-${p.sha}.${p.ext}`]));
+
+test('Lahore catalogue preserves history, rate periods and private settings', async () => {
+  assert.equal(urls.size, photos.length);
+  for (const p of photos) assert.match(p.sha, /^[a-f0-9]{64}$/);
+  const next = mergeCatalogue(settings, urls);
+  const guest = guestDirectory(next);
+  assert.equal(guest.farms.filter(f => f.area.endsWith('Bedian Road, Lahore')).length, 21);
+  assert.equal(guest.farms.filter(f => f.area.endsWith('Barki Road, Lahore')).length, 5);
+  assert.equal(guest.farms.length, 26);
+  assert.equal(guest.defaultNote, undefined);
+  assert.ok(guest.farms.every(f => f.photos.length >= 2 && !f.example && !f.source && !f.photos[0].url));
+  assert.deepEqual(next.farms.slice(-3), settings.farms.map(f => ({ ...f, listed: false })));
+  assert.throws(() => mergeCatalogue(next, urls));
+  assert.throws(() => mergeCatalogue(settings, new Map()));
+  const changed = structuredClone(settings);
+  changed.farms[0].example = false;
+  changed.farms[0].name = 'Edited venue';
+  assert.deepEqual(mergeCatalogue(changed, urls).farms.at(-3), changed.farms[0]);
+  const saved = validateDirectory(next, next);
+  assert.deepEqual(saved.farms, next.farms);
+  const twoRates = saved.farms.find(f => f.pricing.day);
+  assert.equal(twoRates.pricing.night, 50000);
+  assert.equal(twoRates.pricing.day, 50000);
+  twoRates.pricing.event = -20;
+  assert.throws(() => validateDirectory(saved, next));
+  await assert.rejects(readPhoto({ url: 'https://example.org/photo.jpg' }), /Invalid image origin/);
 });
 
 const db = process.env.TEST_PG_DATABASE;
@@ -70,4 +103,21 @@ test('verify migration, isolation, stale edits, payment records and concurrency'
   assert.equal((await readBookings(sql)).length, 2);
   await sql.begin(tx => replaceBookings(tx, [booking]));
   assert.deepEqual(await readBookings(sql), [booking]);
+  await assert.rejects(importLahore(sql, async () => {
+    await sql`UPDATE farmhouse.settings SET revision = 'staff-edit' WHERE singleton`;
+    return urls;
+  }), /Concurrent directory edit/);
+  assert.deepEqual((await readDirectory(sql)).farms, next.farms);
+  assert.equal(await importLahore(sql, async () => urls), true);
+  const published = await readDirectory(sql);
+  assert.equal(guestDirectory(published).farms.length, catalogue.length);
+  assert.deepEqual(await readBookings(sql), [booking]);
+  assert.equal((await readFeedback(sql))[0].farmId, 'al-hadi');
+  const custom = structuredClone(published);
+  custom.farms[0].facilities.push('Custom facility');
+  custom.farms[0].pricing.night = 39000;
+  custom.revision = 'after-import';
+  assert.equal(await sql.begin(tx => writeDirectory(tx, custom, published)), true);
+  assert.equal(await importLahore(sql, () => assert.fail('Repeated upload')), false);
+  assert.deepEqual(await readDirectory(sql), custom);
 });
