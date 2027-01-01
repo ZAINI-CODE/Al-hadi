@@ -1,6 +1,6 @@
 // Only the application shell and static assets may be served from disk.
-const CACHE_PREFIX = 'al-hadi-farmhouse-';
-const CACHE_VERSION = CACHE_PREFIX + 'v5';
+const CACHE_PREFIX = 'venuehub-farmhouse-';
+const CACHE_VERSION = CACHE_PREFIX + 'v6';
 const APP_SHELL = ['/', '/manifest.json', '/mark.svg'];
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,7 @@ self.addEventListener('activate', (event) => {
     // Older versions could cache API responses. Remove only this app's old caches.
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION)
+      .filter((key) => key.startsWith('al-hadi-farmhouse-') || (key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION))
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
