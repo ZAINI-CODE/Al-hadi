@@ -214,7 +214,6 @@ body {
 .ff-feature img { animation:ff-in .85s ease-out }
 .ff-feature:before { content:''; background:linear-gradient(0deg,#041c15db,transparent 95%); z-index:-1 }
 .ff-feature h2 { margin-top:5px; font:500 clamp(30px,3vw,54px)/1.1 Georgia,serif }
-.ff-feature h2 svg { display:inline; font-size:.65em }
 .ff-feature button { border:1px solid #fff9; background:#0d31284d; font-size:18px }
 .ff-results h2 span { font-size:.75em; color:var(--soft); font-weight:500 }
 .ff-results p { font-size:14px; margin-top:4px }
@@ -260,7 +259,6 @@ body {
 .ff-profile>div:first-child { min-width:0 }
 .ff-location { flex-direction:column; align-items:start; font-size:15px; color:var(--soft) }
 .ff-location span:first-child { font-size:clamp(19px,1.6vw,24px); font-weight:600; color:var(--ink); line-height:1.4; letter-spacing:-.03em }
-.ff-location a:hover { text-decoration:underline }
 .ff-description { margin-top:21px; font-size:16px; line-height:1.75 }
 .ff-details-block,.ff-feedback { border-top:1px solid var(--line); padding-top:27px }
 .ff-details-block { margin-top:27px }
