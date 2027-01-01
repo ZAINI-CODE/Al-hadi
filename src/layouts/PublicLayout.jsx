@@ -9,16 +9,12 @@ const pages = { '/': 'Explore farmhouses', '/saved': 'Saved farmhouses', '/help'
   '/contact': 'Contact support', '/booking-guide': 'How to book', '/changes': 'Changes and cancellations', '/privacy': 'Privacy' };
 const themes = { garden: 'Garden', clay: 'Terracotta', night: 'Midnight' };
 
-export function Enquiry({ farm, guests, date, message, children }) {
+export function Enquiry({ message, children }) {
   const { settings, directoryState, refreshSettings, isAuthenticated } = useData();
   if (!settings.whatsapp) return directoryState === 'loading' ? <span role="status">Loading contact…</span>
     : <button type="button" className="ff-button" onClick={() => refreshSettings(isAuthenticated === true)}>Retry loading contact</button>;
-  const venue = farm ? farm.name + (farm.area ? ' (' + farm.area + ')' : '') : 'a farmhouse';
-  const text = message || ('Hello Fun_Farmhouses! I’d like to ask about ' + venue +
-    (guests > 0 ? ' for ' + guests + ' guests' : '') + (date ? ' on ' + date : '') + '. ' +
-    (farm?.example ? 'I saw this example. Do you have a similar venue?' : 'Could you confirm the price and share the details?'));
   return <a className="ff-button ff-wa" target="_blank" rel="noopener noreferrer"
-    href={'https://wa.me/' + settings.whatsapp + '?text=' + encodeURIComponent(text)}>
+    href={'https://wa.me/' + settings.whatsapp + '?text=' + encodeURIComponent(message)}>
     <FaWhatsapp size={20} aria-hidden="true" />{children || 'Enquire on WhatsApp'}
   </a>;
 }
