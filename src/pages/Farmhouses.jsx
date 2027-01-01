@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { DEFAULT_SLOT_RATE, NIGHT_EXTRA, slotPricing } from '../services/constants';
+import { publicArea } from '../services/publicFarms';
 import { uploadMedia } from '../services/media';
 import { facilities, facilityLabel } from '../utils/facilityIcons';
 
@@ -113,9 +114,13 @@ export default function Farmhouses() {
       <section className="staff-panel">
         <div className="staff-row">
           <label>Farmhouse name<input required maxLength="80" value={draft.name} onChange={e => patch({ name: e.target.value })} /></label>
-          <label>Area or full address<input maxLength="240" value={draft.area} onChange={e => patch({ area: e.target.value })} /></label>
+          <label>Private address for confirmation slips
+            <input maxLength="240" value={draft.area} onChange={e => patch({ area: e.target.value })} />
+            <small>Public search area · {publicArea(draft.area) || 'None'}</small>
+          </label>
         </div>
-        <label>Description<textarea rows="3" maxLength="900" value={draft.description} onChange={e => patch({ description: e.target.value })} /></label>
+        <p>Include Bedian Road or Barki Road in the address for road searches. Keep pins and directions out of public descriptions, photos and captions.</p>
+        <label>Public description<textarea rows="3" maxLength="900" value={draft.description} onChange={e => patch({ description: e.target.value })} /></label>
         <div className="staff-row">
           <label>Guest capacity<input type="number" min="1" max="100000" value={draft.capacity} onChange={e => patch({ capacity: e.target.value })} /></label>
           {draft.pricing.evening !== undefined ? <label>Morning and evening per slot (PKR)
