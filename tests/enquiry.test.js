@@ -28,6 +28,12 @@ test('disallow elapsed starts without consulting private bookings', () => {
   assert.ok(!canRequest('2027-01-02', 'Custom', now));
 });
 
+test('drafts omit private details even when opened from the staff session', () => {
+  const ask = area => enquiryText({ ...farm, area }, '2027-01-03', 'Any', '');
+  assert.equal(ask('Private gate, Barki Rd'), ask('Barki Road, Lahore'));
+  assert.equal(ask('Private gate'), ask(''));
+});
+
 test('include the venue, exact start date, time, guests and price once', () => {
   const draft = enquiryText(farm, '2027-01-02', 'Night', '45');
   assert.equal(draft, 'Hi! Is Orchard & Pool (Barki Road, Lahore) available on Sat, 2 January 2027 for the night slot (12:00 AM – 6:00 AM, starting at midnight) for 45 guests?\nListed price: Rs 70,000.');
