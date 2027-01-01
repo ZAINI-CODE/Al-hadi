@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa';
 import { FiCheck, FiCompass, FiHeart, FiHelpCircle, FiMenu, FiMessageCircle, FiX } from 'react-icons/fi';
+import { publicFarms } from '../services/publicFarms';
 import { useData } from '../context/DataContext';
 import Dialog from '../pages/public/Dialog';
 
@@ -77,7 +78,7 @@ export default function PublicLayout() {
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
-  const farms = settings.farms.filter(f => f.listed);
+  const farms = publicFarms(settings.farms);
   const farm = farms.find(f => pathname === '/farmhouses/' + f.id);
   useLayoutEffect(() => {
     setMenu(false);
