@@ -10,11 +10,12 @@ import logout from '../api/logout.js';
 import me from '../api/me.js';
 import { publicPageView } from '../src/services/analytics.js';
 
-test('guest navigation and documentation omit staff shortcuts', () => {
+test('guest pages omit map links and staff shortcuts', () => {
   const pages = readdirSync(new URL('../src/pages/public/', import.meta.url))
     .filter(name => name.endsWith('.jsx')).map(name => 'src/pages/public/' + name);
   for (const path of ['src/layouts/PublicLayout.jsx', 'index.html', 'public/manifest.json', 'README.md', ...pages]) {
     const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /google\.com\/maps|maps\.(?:app\.goo\.gl|google\.|apple\.)|href=["']geo:/i, path);
     assert.doesNotMatch(source, /\/admin(?:\b|\/)|admin preview|staff sign[\s-]?in/i, path);
   }
 });
@@ -92,13 +93,13 @@ test('the service worker leaves all API requests to the network', () => {
 test('activation removes the old private cache and keeps unrelated caches', async () => {
   const removed = [];
   const handlers = worker({
-    keys: async () => ['al-hadi-farmhouse-v1', 'al-hadi-farmhouse-v2', 'other'],
+    keys: async () => ['al-hadi-farmhouse-v1', 'al-hadi-farmhouse-v2', 'venuehub-farmhouse-v1', 'other'],
     delete: async (key) => removed.push(key)
   });
   let activation;
   handlers.activate({ waitUntil(promise) { activation = promise; } });
   await activation;
-  assert.deepEqual(removed, ['al-hadi-farmhouse-v1', 'al-hadi-farmhouse-v2']);
+  assert.deepEqual(removed, ['al-hadi-farmhouse-v1', 'al-hadi-farmhouse-v2', 'venuehub-farmhouse-v1']);
 });
 
 test('analytics omits admin pages, unknown paths, query strings and hashes', () => {
