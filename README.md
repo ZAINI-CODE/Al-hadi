@@ -18,9 +18,10 @@ The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. Th
 - Tap a heart to add a venue to [Saved places](https://fun-farmhouses.vercel.app/saved). Favourites and the selected theme stay in this browser. No guest account is required.
 - Search by farmhouse or area. Filter by category, group size, maximum starting rate in PKR and a combination of facilities. Sort by lowest price or largest capacity.
 - Tap a farmhouse photo to open its gallery, facilities, prices and WhatsApp enquiry. Farmhouse names are plain text. Guests can ask the team for directions privately on WhatsApp.
-- On phones, swipe farmhouse photos and tap to open the full gallery. On desktop, select a tile and browse with the arrow keys. Share a direct link with the system share menu or copy it.
+- On phones, swipe farmhouse photos and tap to open the full gallery. On desktop, select a tile and browse with the arrow keys. Each gallery has a direct link. Use **Share** on a listing to copy its link or send it through WhatsApp.
 - Tap **Enquire**, choose a date, then choose a time or **Ask about all slots**. Add a guest count if known. Review and send the WhatsApp draft. The calendar uses Lahore time and disables past start times. Live availability is private. An enquiry does not create a booking.
-- Visit the [Help centre](https://fun-farmhouses.vercel.app/help) for searchable questions, booking instructions, changes and privacy. [Contact support](https://fun-farmhouses.vercel.app/contact) prepares a WhatsApp message for the shared number. The guest sends it in WhatsApp.
+- Visit the [Help centre](https://fun-farmhouses.vercel.app/help) for searchable questions, booking instructions, changes and privacy. [Contact support](https://fun-farmhouses.vercel.app/contact) prepares a WhatsApp or email draft for the guest to review and send. The support address is [funfarmhousedeals@gmail.com](mailto:funfarmhousedeals@gmail.com).
+- Gallery, enquiry, share, menu and search each open as a page. The shared footer links to [How to book](https://fun-farmhouses.vercel.app/booking-guide), [About us](https://fun-farmhouses.vercel.app/about) and [Guest safety](https://fun-farmhouses.vercel.app/safety).
 - Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
 
 ## Six-hour slots
@@ -41,7 +42,7 @@ The [pricing migration](scripts/slot-rates.js) archived the previous prices of t
 2. Enter the name, private address, public description and capacity. Include Bedian Road or Barki Road in the address for road searches. Only the road and city appear in guest data. The full address appears on staff-generated confirmation slips. Check the slip before sharing it and keep directions out of public text and images. Set the morning and evening base price. The night rate updates automatically. Older listings can be switched to slot rates. Select facilities or add a custom label with an emoji.
 3. Find the farmhouse by name or road and select **Edit → Photos & cover → Upload photos**. Wait for uploads to finish, add captions, choose **Make cover** if needed and select **Save farmhouse**. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
 4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
-5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
+5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Social profiles** accepts a handle or profile URL for Instagram, Facebook and X. The initial handle is `@fun_farmhouses`. Clear an individual field and save to remove that icon. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
 6. Assign each booking to a farmhouse, record payments, print or share a confirmation slip and export private backups.
 
 ### Lahore directory
@@ -145,7 +146,7 @@ React Router loads guest pages and private staff tools separately. Vite and Tail
 
 | API | Access |
 | --- | --- |
-| `GET /api/settings` | Listed farmhouses, brand, logo and central WhatsApp number |
+| `GET /api/settings` | Listed farmhouses, brand, logo, public social profiles and central WhatsApp number |
 | `GET /api/settings?scope=admin`, `PUT /api/settings` | Staff only, including drafts and slip settings |
 | `GET /api/availability` | Retired with HTTP 410, no dates or bookings |
 | `POST /api/feedback` | Validated guest form for a published farmhouse, with rate and duplicate limits |
