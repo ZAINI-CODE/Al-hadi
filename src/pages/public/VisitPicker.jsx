@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FiCalendar, FiCheck, FiChevronLeft, FiChevronRight, FiClock, FiMoon, FiSun, FiSunset, FiX } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiChevronLeft, FiChevronRight, FiClock, FiMoon, FiSun, FiSunset } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { Enquiry } from '../../layouts/PublicLayout';
 import { TIME_SLOTS, rateFor, NIGHT_EXTRA } from '../../services/constants';
 import { canRequest, formatVisit, lahoreNow, monthGrid, enquiryText } from '../../services/enquiry';
 import { money } from './Pricing';
-import Dialog from './Dialog';
 import './visit.css';
 
 const icons = { Morning: FiSun, Evening: FiSunset, Night: FiMoon };
@@ -35,18 +34,18 @@ function Calendar({ date, now, select }) {
       <button onClick={() => select(now.today)} disabled={!canRequest(now.today, 'Any', now)}>Today</button>
       <button onClick={() => select(tomorrow)}>Tomorrow</button>
     </div>
-    <p>All times are in Lahore. Choose a date to ask about a slot.</p>
+    <p>All times are in Lahore. Our team confirms availability on WhatsApp.</p>
   </div>;
 }
 
-export default function VisitPicker({ farm, initialGuests, onClose }) {
+export default function VisitPicker({ farm, initialGuests }) {
   const [now, setNow] = useState(() => lahoreNow());
   const [date, setDate] = useState('');
   const [calendar, showCalendar] = useState(true);
   const [slot, setSlot] = useState('');
   const [guests, setGuests] = useState(initialGuests || '');
   const heading = useRef(null);
-  const body = useRef(null);
+  const changed = useRef(false);
   useEffect(() => {
     const tick = () => setNow(lahoreNow());
     const timer = setInterval(tick, 15000);
@@ -54,8 +53,11 @@ export default function VisitPicker({ farm, initialGuests, onClose }) {
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
   }, []);
   useLayoutEffect(() => {
-    body.current.scrollTop = 0;
-    heading.current.focus({ preventScroll: true });
+    if (changed.current) {
+      heading.current.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    changed.current = true;
   }, [calendar]);
   const select = day => {
     setDate(day);
@@ -64,13 +66,14 @@ export default function VisitPicker({ farm, initialGuests, onClose }) {
   };
   const valid = canRequest(date, slot, now);
   const message = valid ? enquiryText(farm, date, slot, guests) : '';
-  return <Dialog className="visit-picker" label="WhatsApp availability enquiry" onClose={onClose}>
+  return <div className="visit-picker">
+    <span className="ff-kicker">WhatsApp enquiry</span>
+    <h1>{farm.name}</h1>
     <div className="visit-sheet">
-      <div className="ff-row ff-modal-top">
-        <div><small>{farm.name}</small><h2 ref={heading} tabIndex={-1}>{calendar ? 'Select a date' : 'Choose a time slot'}</h2></div>
-        <button className="ff-circle" aria-label="Close enquiry" onClick={onClose}><FiX /></button>
+      <div className="ff-modal-top">
+        <h2 ref={heading} tabIndex={-1}>{calendar ? 'Select a date' : 'Choose a time slot'}</h2>
       </div>
-      <div className="visit-body" ref={body}>
+      <div className="visit-body">
         {calendar ? <Calendar date={date} now={now} select={select} /> :
           <div className="visit-options">
             <button className="visit-date" onClick={() => showCalendar(true)}><FiCalendar />
@@ -101,5 +104,5 @@ export default function VisitPicker({ farm, initialGuests, onClose }) {
           <button disabled className="ff-button"><FaWhatsapp />Select a time slot</button>}
       </div>}
     </div>
-  </Dialog>;
+  </div>;
 }
