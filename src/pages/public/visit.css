@@ -9,12 +9,12 @@
 .visit-trigger,.visit-date { background:var(--shade) }
 .visit-trigger svg,.visit-date svg { font-size:19px }
 .ff-dock small svg { display:inline; vertical-align:-1px }
-.ff-dialog.visit-picker { width:min(480px,94vw); overflow:hidden; background:var(--card) }
-.visit-sheet { display:flex; flex-direction:column; max-height:90vh; max-height:90dvh }
-.visit-picker .ff-modal-top small { display:block; font-weight:500; font-size:13px; color:var(--soft); margin-bottom:4px }
+.ff-enquire-page { max-width:540px }
+.visit-picker { padding:10px 0 }
+.visit-picker h1 { margin:5px 0 20px }
+.visit-sheet { border:1px solid var(--line); background:var(--card); border-radius:24px; box-shadow:var(--shadow) }
 .visit-picker h2:focus { outline:none }
-.visit-picker .ff-modal-top .ff-circle { flex:none }
-.visit-body { overflow-y:auto; min-height:0; overscroll-behavior:contain; padding:16px 23px 22px }
+.visit-body { padding:16px 23px 22px }
 .visit-calendar,.visit-options { animation:ff-enter .22s ease-out }
 .visit-month { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; margin:9px 0 14px; row-gap:4px }
 .visit-month span { font-size:12px; font-weight:600; color:var(--soft); padding-block:7px }
@@ -46,9 +46,9 @@
   .visit-quick button:not(:disabled):hover { background:var(--shade) }
 }
 @media(max-width:740px) {
-  .ff-dialog.visit-picker { width:100%; max-height:96dvh }
-  .visit-sheet { max-height:96dvh }
-  .visit-body { padding:13px var(--gutter) calc(15px + env(safe-area-inset-bottom)) }
+  .visit-body { padding:13px 12px 15px }
+  .visit-sheet { border-radius:19px }
+  .visit-picker h1 { font-size:25px; margin-bottom:14px }
   .visit-options { gap:9px }
   .visit-choice { padding:10px 12px; gap:8px }
   .visit-choice small { font-size:12px }
@@ -59,10 +59,4 @@
   .visit-choice strong,.visit-date span { font-size:12px }
   .visit-date { padding-inline:10px; font-size:13px }
   .visit-choice > svg { font-size:17px }
-}
-@media(max-height:500px) {
-  .ff-dialog.visit-picker,.visit-sheet { max-height:100dvh }
-  .visit-picker .ff-modal-top { padding-block:7px }
-  .visit-picker .ff-modal-foot { padding-block:5px }
-  .visit-picker .ff-modal-top small { display:none }
 }
