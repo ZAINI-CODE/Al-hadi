@@ -23,15 +23,20 @@ export async function saveBooking(tx, payload, edit) {
   const [farm] = await tx`SELECT name FROM farmhouse.venues WHERE id=${payload.farmId || FIRST_FARM}`;
   if (!farm) return { status: 400, body: { error: 'Choose a valid farmhouse.' } };
   let id, createdAt;
+  let midnightStart = payload.slot === 'Night';
   if (edit) {
-    const [existing] = await tx`SELECT details FROM farmhouse.bookings WHERE id=${payload.id}`;
+    const [existing] = await tx`SELECT details, slot, venue_id, to_char(event_date, 'YYYY-MM-DD') AS date FROM farmhouse.bookings WHERE id=${payload.id}`;
     if (!existing) return { status: 404, body: { error: 'Booking not found.' } };
     id = payload.id;
     createdAt = existing.details.createdAt;
+    if (existing.slot === 'Night' && existing.date === payload.date && existing.venue_id === payload.farmId) {
+      midnightStart = !!existing.details.midnightStart;
+    }
   } else {
     id = generateBookingId(await tx`SELECT id FROM farmhouse.bookings`);
   }
   const record = buildBookingRecord(payload, { id, createdAt, businessName: farm.name });
+  if (midnightStart) record.midnightStart = true;
   const { farmId, date, slot, id: key, ...details } = record;
   if (edit) {
     await tx`UPDATE farmhouse.bookings SET venue_id=${farmId}, event_date=${date}, slot=${slot},
