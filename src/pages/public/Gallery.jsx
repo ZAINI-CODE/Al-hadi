@@ -8,9 +8,10 @@ export function Cover({ farm, eager }) {
 }
 
 export default function Gallery({ farm }) {
-  const [index, setIndex] = useState(0);
+  const [selected, setIndex] = useState(0);
   const media = [...farm.photos, ...farm.videos];
   if (!media.length) return <Cover farm={farm} />;
+  const index = selected % media.length;
   const item = media[index];
   const move = step => setIndex(i => (i + step + media.length) % media.length);
   return <section className="ff-gallery" aria-label="Photo and video gallery">
