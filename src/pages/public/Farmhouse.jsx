@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiLock, FiShare, FiX } from 'react-icons/fi';
+import { Link, Navigate, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { FiArrowLeft, FiLock, FiShare } from 'react-icons/fi';
 import { FiCalendar } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import VisitPicker from './VisitPicker';
@@ -8,7 +8,6 @@ import { Save } from '../../layouts/PublicLayout';
 import { sendFeedback } from '../../services/api';
 import Gallery from './Gallery';
 import Pricing, { Price } from './Pricing';
-import Dialog from './Dialog';
 import Facilities from './Facilities';
 import Location from './Location';
 
@@ -58,44 +57,34 @@ function GuestFeedback({ farm }) {
 }
 
 function Share({ farm }) {
-  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState('');
   const url = window.location.origin + '/farmhouses/' + farm.id;
-  async function share() {
-    if (navigator.share) {
-      try { await navigator.share({ title: farm.name, url }); return; }
-      catch (error) { if (error.name === 'AbortError') return; }
-    }
-    setStatus('');
-    setOpen(true);
-  }
-  return <>
-    <button onClick={share} className="ff-share" aria-label="Share farmhouse"><FiShare /><span>Share</span></button>
-    {open && <Dialog label="Share farmhouse" onClose={() => setOpen(false)}>
-      <div className="ff-menu">
-        <div className="ff-row"><h2>Share this farmhouse</h2>
-          <button className="ff-circle" aria-label="Close share" onClick={() => setOpen(false)}><FiX /></button></div>
-        <label>{farm.name}<input value={url} readOnly onFocus={e => e.target.select()} /></label>
-        <button className="ff-button" onClick={async () => {
-          try { await navigator.clipboard.writeText(url); setStatus('Link copied'); }
-          catch { setStatus('Select the link above to copy it.'); }
-        }}>Copy link</button>
-        <span role="status">{status}</span>
-      </div>
-    </Dialog>}
-  </>;
+  return <div className="ff-share-page">
+    <h1>Share {farm.name}</h1>
+    <p>Send a link to the public listing, including its gallery, facilities and prices.</p>
+    <label>Farmhouse link<input value={url} readOnly onFocus={e => e.target.select()} /></label>
+    <div className="ff-actions">
+      <button className="ff-button" onClick={async () => {
+        try { await navigator.clipboard.writeText(url); setStatus('Link copied'); }
+        catch { setStatus('Select the link above to copy it.'); }
+      }}>Copy link</button>
+      <a className="ff-text" href={'https://wa.me/?text=' + encodeURIComponent(farm.name + ' ' + url)}
+        target="_blank" rel="noopener noreferrer"><FaWhatsapp />Share on WhatsApp</a>
+    </div>
+    <span role="status">{status}</span>
+  </div>;
 }
 
 function Profile({ farm }) {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [picking, setPicking] = useState(false);
-  const open = () => setPicking(true);
+  const next = { guests: state?.guests, fromProfile: true };
+  const enquiry = '/farmhouses/' + farm.id + '/enquire';
   return <article className="ff-wrap ff-detail">
     <div className="ff-profile-head ff-row">
       {state?.directory ? <button className="ff-back" onClick={() => navigate(-1)}><FiArrowLeft />Back to results</button>
         : <Link className="ff-back" to="/"><FiArrowLeft />All farmhouses</Link>}
-      <div className="ff-actions"><Share farm={farm} /><Save farm={farm} /></div>
+      <div className="ff-actions"><Link className="ff-share" aria-label="Share farmhouse" to={'/farmhouses/' + farm.id + '/share'} state={next}><FiShare /><span>Share</span></Link><Save farm={farm} /></div>
     </div>
     {farm.example && <p className="ff-notice">Example listing · Photos, prices and amenities are illustrative.</p>}
     <h1>{farm.name}</h1>
@@ -113,26 +102,38 @@ function Profile({ farm }) {
       <aside id="enquiry">
         <h2>{farm.example ? 'Example prices' : 'Plan your visit'}</h2>
         <Pricing farm={farm} />
-        <button className="visit-trigger" onClick={open} aria-haspopup="dialog">
+        <Link className="visit-trigger" to={enquiry} state={next}>
           <FiCalendar />Select a date and time
-        </button>
-        <button className="ff-button ff-wa" onClick={open} aria-haspopup="dialog"><FaWhatsapp size={20} />Enquire on WhatsApp</button>
+        </Link>
+        <Link className="ff-button ff-wa" to={enquiry} state={next}><FaWhatsapp size={20} />Enquire on WhatsApp</Link>
         <p>Ask about availability for your preferred slot.</p>
       </aside>
       <GuestFeedback farm={farm} />
     </div>
     <div className="ff-dock">
-      <button onClick={open} aria-haspopup="dialog"><Price farm={farm} /><small><FiCalendar /> Select a date</small></button>
-      <button className="ff-button ff-wa" onClick={open} aria-haspopup="dialog"><FaWhatsapp size={20} />Enquire</button>
+      <Link to={enquiry} state={next}><Price farm={farm} /><small><FiCalendar /> Select a date</small></Link>
+      <Link className="ff-button ff-wa" to={enquiry} state={next}><FaWhatsapp size={20} />Enquire</Link>
     </div>
-    {picking && <VisitPicker farm={farm} initialGuests={state?.guests} onClose={() => setPicking(false)} />}
   </article>;
 }
 
-export default function Farmhouse() {
+export default function Farmhouse({ view }) {
+  const { state, hash } = useLocation();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { farms } = useOutletContext();
   const farm = farms.find(f => f.id === id);
-  return farm ? <Profile key={farm.id} farm={farm} /> : <div className="ff-empty">
-    <h2>This farmhouse isn’t listed</h2><Link className="ff-button" to="/">Browse farmhouses</Link></div>;
+  if (!farm) return <div className="ff-empty">
+    <h1>This farmhouse isn’t listed</h1><Link className="ff-button" to="/">Browse farmhouses</Link></div>;
+  const base = '/farmhouses/' + id;
+  if (!view && hash === '#photos') return <Navigate to={base + '/photos'} replace />;
+  if (!view) return <Profile key={id} farm={farm} />;
+  return <article key={id} className={'ff-wrap ff-subpage ff-' + view + '-page'}>
+    {state?.fromProfile
+      ? <button className="ff-back" onClick={() => navigate(-1)}><FiArrowLeft />Back to farmhouse</button>
+      : <Link className="ff-back" to={base}><FiArrowLeft />View farmhouse</Link>}
+    {view === 'photos' && <Gallery farm={farm} full />}
+    {view === 'enquire' && <VisitPicker farm={farm} initialGuests={state?.guests} />}
+    {view === 'share' && <Share farm={farm} />}
+  </article>;
 }
