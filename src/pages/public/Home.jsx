@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCamera, FiPause, FiPlay, FiSearch, FiVideo } from 'react-icons/fi';
 import { Cover } from './Gallery';
-import { money, startingRate } from './Pricing';
+import { money, startingRate, rateLabel } from './Pricing';
 import Location from './Location';
 import Facilities from './Facilities';
 import { facilityLabel } from '../../utils/facilityIcons';
@@ -56,8 +56,9 @@ export default function Home() {
   const { term, guests, budget, facility, sort } = filters;
   const bind = key => ({ value: filters[key], onChange: e => setFilters({ ...filters, [key]: e.target.value }) });
   const options = [...new Set(farms.flatMap(f => f.facilities))].sort();
+  const search = value => value.toLowerCase().replace(/\bburki\b/g, 'barki').trim();
   const matches = farms.filter(f =>
-    (f.name + ' ' + f.area).toLowerCase().includes(term.toLowerCase().trim()) &&
+    search(f.name + ' ' + f.area).includes(search(term)) &&
     (!guests || Number(f.capacity) >= Number(guests)) &&
     (!budget || startingRate(f) <= Number(budget)) &&
     (!facility || f.facilities.includes(facility))
@@ -83,6 +84,7 @@ export default function Home() {
         <select aria-label="Sort listings" {...bind('sort')}><option value="">Featured</option>
           <option value="price">Lowest price</option><option value="capacity">Largest capacity</option></select>
       </div>
+      {farms.some(f => !f.example) && <p className="ff-disclaimer">Rates are estimates. Confirm prices, facilities and dates on WhatsApp.{guests && ' Only farmhouses with a listed capacity are shown.'}</p>}
       {matches.some(f => f.example) && <p className="ff-disclaimer">Example listings use illustrations, sample prices and sample facilities.</p>}
       {!matches.length && <div className="ff-empty" role="status"><h2>No farmhouses match</h2><button className="ff-button" onClick={() => setFilters(empty)}>Clear filters</button></div>}
       <div className="ff-grid">
@@ -97,7 +99,7 @@ export default function Home() {
             <Location farm={f} />
             <Facilities farm={f} compact />
             <div className="ff-rate">
-              <div>{Number.isFinite(startingRate(f)) && <small>From</small>}<b>{money(startingRate(f))}</b></div>
+              <div>{Number.isFinite(startingRate(f)) && <small>{rateLabel(f)}</small>}<b>{money(startingRate(f))}</b></div>
               <span>View details <FiArrowUpRight /></span>
             </div>
           </div>
