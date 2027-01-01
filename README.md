@@ -19,15 +19,27 @@ The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. Th
 - Search by farmhouse or area. Filter by category, group size, maximum starting rate in PKR and a combination of facilities. Sort by lowest price or largest capacity.
 - Open a farmhouse to see its gallery, emoji facilities, rates by rental period, available location details and a prefilled WhatsApp enquiry.
 - On phones, swipe farmhouse photos and tap to open the full gallery. On desktop, select a tile and browse with the arrow keys. Share a direct link with the system share menu or copy it.
-- Optional dates and group sizes are included in the WhatsApp draft. A date is a request only. Public pages never display live slots.
+- Tap **Enquire**, choose a date, then choose a time or **Ask about all slots**. Add a guest count if known. Review and send the WhatsApp draft. The calendar uses Lahore time and disables past start times. Live availability is private. An enquiry does not create a booking.
 - Visit the [Help centre](https://fun-farmhouses.vercel.app/help) for searchable questions, booking instructions, changes and privacy. [Contact support](https://fun-farmhouses.vercel.app/contact) prepares a WhatsApp message for the shared number. The guest sends it in WhatsApp.
 - Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
+
+## Six-hour slots
+
+| Slot | Lahore time | Initial rate |
+| --- | --- | ---: |
+| Morning | 10 AM to 4 PM | PKR 65,000 |
+| Evening | 5 PM to 11 PM | PKR 65,000 |
+| Night | Midnight to 6 AM | PKR 70,000 |
+
+Midnight starts the date selected in the calendar. For the night after Saturday evening, select Sunday. The displayed night price includes the PKR 5,000 surcharge.
+
+The [pricing migration](scripts/slot-rates.js) archived the previous prices of the 26 launch venues in `farmhouse.pricing_history` and changed only their rates and directory revision. The build no longer runs this update. Booking amounts remain independent of future rate changes.
 
 ## Manage farmhouses
 
 1. Use your staff bookmark to sign in. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
-2. Enter the name, area, description and capacity. Choose the applicable rate periods (event, day, night, morning or weekday/weekend evening). Leave unknown prices blank for **On request**. Select facilities or add a custom label with an emoji.
-3. Add photos and tours. Set the first photo as the cover and write captions. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
+2. Enter the name, area, description and capacity. Set the morning and evening base price. The night rate updates automatically. Older listings can be switched to slot rates. Select facilities or add a custom label with an emoji.
+3. Find the farmhouse by name or road and select **Edit → Photos & cover → Upload photos**. Wait for uploads to finish, add captions, choose **Make cover** if needed and select **Save farmhouse**. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
 4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
 5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
 6. Assign each booking to a farmhouse, record payments, print or share a confirmation slip and export private backups.
@@ -96,6 +108,7 @@ The source repository has no live customer records. Production uses a dedicated 
 | Store | Records |
 | --- | --- |
 | PostgreSQL settings, venues, facilities and media | Shared details, revisions, prices, amenities and ordered image or video links |
+| PostgreSQL pricing history | Previous rates from the one-time slot update |
 | PostgreSQL imports | Completed catalogue batches to prevent repeat imports |
 | PostgreSQL bookings | Venue, date, slot, private guest details, amounts and notes |
 | PostgreSQL feedback | Private messages with review status and expiry. Reads exclude expired messages, and Supabase Cron purges them daily. |
