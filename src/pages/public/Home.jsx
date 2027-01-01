@@ -124,7 +124,6 @@ export default function Home({ savedOnly = false }) {
   usePositions(key, !!farms.length);
   function apply(next) {
     setParams(queryFor(next));
-    window.scrollTo(0, 0);
   }
   if (!source.length) return <div className="ff-wrap ff-empty">
     {savedOnly && <FiHeart size={36} />}
@@ -133,7 +132,7 @@ export default function Home({ savedOnly = false }) {
     <Link className="ff-button" to={savedOnly ? '/' : '/contact'}>{savedOnly ? 'Explore farmhouses' : 'Contact us'}</Link>
   </div>;
   return <>
-    <Search farms={source} filters={filters} apply={apply} />
+    <Search filters={filters} apply={apply} />
     <div className="ff-wrap ff-directory">
       {browsing && <>
         <h1 className="sr-only">Explore farmhouses in Lahore</h1>
