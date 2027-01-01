@@ -102,7 +102,7 @@ function Profile({ farm }) {
     <Gallery farm={farm} />
     <div className="ff-profile">
       <div>
-        <Location farm={farm} directions />
+        <Location capacity={farm.capacity} />
         {farm.description && <p className="ff-description">{farm.description}</p>}
         <section className="ff-details-block"><h2>What this farmhouse offers</h2><Facilities farm={farm} /></section>
         <div className="ff-inline-links">
