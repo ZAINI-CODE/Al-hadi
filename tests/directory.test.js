@@ -16,6 +16,8 @@ test('search handles local road spellings and hides private listings', () => {
   assert.deepEqual(find({ q: 'burki road' }), ['green', 'event']);
   assert.deepEqual(find({ q: 'FARMHOUSE bedian rd' }), ['garden']);
   assert.equal(areaFor(event), 'Barki Road');
+  assert.equal(areaFor({ area: 'Private street' }), '');
+  assert.deepEqual(find({ q: 'Elite Villas' }), []);
   assert.deepEqual(find({ q: 'pool' }), ['garden']);
 });
 
