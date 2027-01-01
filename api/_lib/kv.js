@@ -1,3 +1,4 @@
+import { database } from './db.js';
 import { Redis } from '@upstash/redis';
 
 // Direct Upstash credentials or the Vercel Marketplace integration.
@@ -52,7 +53,7 @@ export async function getBookings() {
 }
 
 export async function saveBookingsList(bookings) {
-  await redis.set(KEYS.bookings, bookings);
+  await beforeCutover(() => redis.set(KEYS.bookings, bookings));
   return bookings;
 }
 
@@ -70,11 +71,21 @@ export async function getSettings() {
 
 // Reject stale edits from other tabs instead of losing a newer publication.
 export async function saveSettingsObject(next, revision) {
-  return redis.eval(`
+  return beforeCutover(() => redis.eval(`
     local old = redis.call('GET', KEYS[1])
     local rev = old and cjson.decode(old).revision or 'initial'
     if rev ~= ARGV[1] then return 0 end
     redis.call('SET', KEYS[1], ARGV[2])
     return 1
-  `, [DIRECTORY], [revision, JSON.stringify(next)]);
+  `, [DIRECTORY], [revision, JSON.stringify(next)]));
+}
+
+export function beforeCutover(write) {
+  if (!process.env.POSTGRES_URL) return write();
+  return database().begin(async tx => {
+    await tx`SELECT pg_advisory_xact_lock_shared(67458101)`;
+    const [state] = await tx`SELECT to_regclass('farmhouse.settings') IS NOT NULL AS ready`;
+    if (state.ready) throw new Error('Storage changed. Reload and retry.');
+    return write();
+  });
 }
