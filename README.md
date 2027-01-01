@@ -8,7 +8,7 @@
 
 [![Project checks](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/MultiVenue-Booking/actions/workflows/ci.yml)
 
-MultiVenue-Booking powers a farmhouse directory and one private booking dashboard. Guests compare venues, browse photos and video tours, and contact one WhatsApp number. Staff confirm dates and prices. Live availability, booking records and guest messages stay private.
+MultiVenue-Booking powers the Fun_Farmhouses directory and the private VenueHub dashboard. The Vercel project is named `venuehub`. Guests compare venues, browse photos and video tours, and contact one WhatsApp number. Staff confirm dates and prices. Live availability, booking records and guest messages stay private.
 
 The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. The three illustrated examples remain hidden in the dashboard. Ask the team to confirm current rates, group size, facilities and the exact location before travelling.
 
@@ -17,7 +17,7 @@ The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. Th
 - Swipe through Bedian Road and Barki Road collections. Open the menu for Garden, Terracotta or Midnight. Motion follows the device’s reduced-motion setting.
 - Tap a heart to add a venue to [Saved places](https://fun-farmhouses.vercel.app/saved). Favourites and the selected theme stay in this browser. No guest account is required.
 - Search by farmhouse or area. Filter by category, group size, maximum starting rate in PKR and a combination of facilities. Sort by lowest price or largest capacity.
-- Open a farmhouse to see its gallery, emoji facilities, rates by rental period, available location details and a prefilled WhatsApp enquiry.
+- Tap a farmhouse photo to open its gallery, facilities, prices and WhatsApp enquiry. Farmhouse names are plain text. Guests can ask the team for directions privately on WhatsApp.
 - On phones, swipe farmhouse photos and tap to open the full gallery. On desktop, select a tile and browse with the arrow keys. Share a direct link with the system share menu or copy it.
 - Tap **Enquire**, choose a date, then choose a time or **Ask about all slots**. Add a guest count if known. Review and send the WhatsApp draft. The calendar uses Lahore time and disables past start times. Live availability is private. An enquiry does not create a booking.
 - Visit the [Help centre](https://fun-farmhouses.vercel.app/help) for searchable questions, booking instructions, changes and privacy. [Contact support](https://fun-farmhouses.vercel.app/contact) prepares a WhatsApp message for the shared number. The guest sends it in WhatsApp.
@@ -37,8 +37,8 @@ The [pricing migration](scripts/slot-rates.js) archived the previous prices of t
 
 ## Manage farmhouses
 
-1. Use your staff bookmark to sign in. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with Al Hadi Farmhouse, Mango Grove and Palm House as examples.
-2. Enter the name, area, description and capacity. Set the morning and evening base price. The night rate updates automatically. Older listings can be switched to slot rates. Select facilities or add a custom label with an emoji.
+1. Use your staff bookmark to sign in. Open **Farmhouses** to add a hidden draft or edit a listing. A fresh database starts with VenueHub Farmhouse, Mango Grove and Palm House as examples.
+2. Enter the name, private address, public description and capacity. Include Bedian Road or Barki Road in the address for road searches. Only the road and city appear in guest data. The full address appears on staff-generated confirmation slips. Check the slip before sharing it and keep directions out of public text and images. Set the morning and evening base price. The night rate updates automatically. Older listings can be switched to slot rates. Select facilities or add a custom label with an emoji.
 3. Find the farmhouse by name or road and select **Edit → Photos & cover → Upload photos**. Wait for uploads to finish, add captions, choose **Make cover** if needed and select **Save farmhouse**. Remove illustrated media and untick **Example listing** only after verifying the details. Select **Show in directory**, then save.
 4. Use **Hide** to remove a venue from guest pages while keeping its bookings and messages. Reload after a stale save warning to see the latest edit.
 5. In **Settings**, set the shared WhatsApp number with country code, logo, slip phone and default booking note. **Guest feedback** lets staff filter by venue, mark messages reviewed or delete them.
