@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build && node scripts/migrate.js --apply",
+  "buildCommand": "npm run build && node scripts/migrate.js --apply && node scripts/import-lahore.js",
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
