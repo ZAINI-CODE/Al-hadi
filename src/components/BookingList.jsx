@@ -40,7 +40,7 @@ export default function BookingList({ bookings, onDelete, emptyMessage }) {
                 <td className="py-3 px-3">
                   <div className="font-medium text-white">{b.customerName}</div>
                   <div className="text-[11px] text-gray-500">{b.id}</div>
-                  <div className="text-xs text-emerald-300">{b.farmName || 'Al Hadi Farmhouse'}</div>
+                  <div className="text-xs text-emerald-300">{b.farmName || 'VenueHub'}</div>
                 </td>
                 <td className="py-3 px-3 text-gray-300">{b.eventType || '—'}</td>
                 <td className="py-3 px-3">
@@ -96,7 +96,7 @@ export default function BookingList({ bookings, onDelete, emptyMessage }) {
             <div>
               <div className="font-medium text-white text-sm">{b.customerName}</div>
               <div className="text-[11px] text-gray-500">{b.id}</div>
-                  <div className="text-xs text-emerald-300">{b.farmName || 'Al Hadi Farmhouse'}</div>
+                  <div className="text-xs text-emerald-300">{b.farmName || 'VenueHub'}</div>
             </div>
             <StatusPill date={b.date} />
           </div>
