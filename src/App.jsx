@@ -13,6 +13,7 @@ import NotFound from './pages/NotFound';
 // Split the guest directory from authenticated tools and PDF exports.
 const Home = lazy(() => import('./pages/public/Home'));
 const Farmhouse = lazy(() => import('./pages/public/Farmhouse'));
+const Support = lazy(() => import('./pages/public/Support'));
 const Farmhouses = lazy(() => import('./pages/Farmhouses'));
 const Feedback = lazy(() => import('./pages/Feedback'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
@@ -39,6 +40,9 @@ export default function App() {
             {/* ---------- Public site ---------- */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<Home />} />
+              <Route path="/saved" element={<Home savedOnly />} />
+              {['help', 'contact', 'booking-guide', 'changes', 'privacy'].map(page =>
+                <Route key={page} path={'/' + page} element={<Support page={page} />} />)}
               <Route path="/farmhouses/:id" element={<Farmhouse />} />
             </Route>
             {['gallery', 'facilities', 'pricing', 'location', 'availability'].map(path =>
