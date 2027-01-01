@@ -7,7 +7,7 @@ const guides = {
   'booking-guide': {
     icon: FiCalendar, title: 'How to book', topic: 'Planning a visit', sections: [
       ['Choose a farmhouse', 'Search by road, group size and budget. Open a venue to see its photos, facilities and starting rates. Save favourites with the heart to compare them later.'],
-      ['Ask about your visit', 'Enter a preferred date and guest count on the farmhouse page. Tap Enquire, review the draft in WhatsApp and send it to our team. You can also ask for a video tour or the exact location.'],
+      ['Ask about your visit', 'Tap Enquire on a farmhouse, select a date and choose a time slot. You can also ask about all slots for the day. Add your guest count if you know it, then send the draft in WhatsApp. You can also ask for a video tour or the exact location.'],
       ['Confirm the details', 'Ask which hours, facilities, decorations, catering and other charges are included. Get the total in PKR, payment details and cancellation terms in writing before paying.'],
       ['Keep your confirmation', 'An enquiry alone does not reserve the venue. Wait for written confirmation of the farmhouse, date, guest count and agreed rate. Keep the confirmation and directions handy for your visit.']
     ] },
@@ -27,8 +27,9 @@ const guides = {
 };
 
 const questions = [
-  ['How do I check a date?', 'On the farmhouse page, add a preferred date and group size. Send the WhatsApp enquiry so our team can confirm the date.'],
-  ['What does the starting price include?', 'Rates can be per event, day or night. Ask for a written quote for your group and confirm catering, decorations, power and cleaning charges separately.'],
+  ['How do I check a date?', 'Tap Enquire to open the calendar. Choose a date, then a time or Ask about all slots. Send the WhatsApp message for confirmation. The calendar does not show live availability.'],
+  ['What does the starting price include?', 'Each slot lasts six hours. Morning runs from 10 AM to 4 PM and evening runs from 5 PM to 11 PM. The night slot runs from midnight to 6 AM on the selected date. Its displayed price already includes the extra Rs 5,000. Ask about catering and other extras separately.'],
+  ['Which date should I pick for midnight?', 'For the night after Saturday evening, choose Sunday. The slot starts at 12 AM on Sunday and ends at 6 AM that morning. All times are in Lahore.'],
   ['Where is the exact location?', 'Some listings only show a road or neighbourhood. Ask for the map pin and gate directions on WhatsApp before travelling.'],
   ['Why did a farmhouse disappear after filtering?', 'The guest filter hides places with unconfirmed capacity. A maximum price hides places without a published rate. Clear the filters to see them again.'],
   ['How do I change my booking?', 'Use the changes and cancellations guide, then contact support with your booking reference, venue and date.'],
