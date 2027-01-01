@@ -35,6 +35,11 @@ export async function migrate(sql, load, dryRun = true) {
           !isDeepStrictEqual(byId(feedback), byId(await readFeedback(tx, 0, feedback.length + 1, now)))) {
         throw new Error('PostgreSQL verification failed.');
       }
+      if (process.env.VERCEL_ENV === 'production' && process.env.SUPABASE_URL) {
+        await tx`CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog`;
+        await tx`SELECT cron.schedule('farmhouse-expiry', '10 2 * * *',
+          'DELETE FROM farmhouse.feedback WHERE expires_at <= extract(epoch from now()) * 1000')`;
+      }
       result = 'Verified migration of directory, bookings and feedback. Venues: ' + settings.farms.length;
       if (dryRun) throw rollback;
     });
