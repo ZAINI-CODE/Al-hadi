@@ -1,6 +1,6 @@
 // Only the application shell and static assets may be served from disk.
 const CACHE_PREFIX = 'venuehub-farmhouse-';
-const CACHE_VERSION = CACHE_PREFIX + 'v6';
+const CACHE_VERSION = CACHE_PREFIX + 'v7';
 const APP_SHELL = ['/', '/manifest.json', '/mark.svg'];
 
 self.addEventListener('install', (event) => {
