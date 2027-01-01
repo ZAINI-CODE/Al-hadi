@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { FiChevronLeft, FiChevronRight, FiGrid, FiImage, FiPlay, FiX } from 'react-icons/fi';
-import Dialog from './Dialog';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { FiChevronLeft, FiChevronRight, FiGrid, FiImage, FiPlay } from 'react-icons/fi';
 
 function Picture({ file, eager }) {
   const [broken, setBroken] = useState(false);
@@ -53,32 +52,70 @@ export function Cover({ farm, rail, eager, children }) {
   </div>;
 }
 
-export default function Gallery({ farm }) {
+export default function Gallery({ farm, full = false }) {
   const [current, select] = useState(0);
-  const { hash, state, pathname, search } = useLocation();
+  const { state } = useLocation();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const media = [...farm.photos, ...farm.videos];
   const count = media.length;
-  const index = current % (count || 1);
+  const requested = Number(params.get('item')) - 1;
+  const index = full ? (Number.isInteger(requested) && requested >= 0 && requested < count ? requested : 0) : current % (count || 1);
   const file = media[index];
-  const open = hash === '#photos' && !!file;
-  const move = delta => select(i => (i + count + delta) % (count || 1));
+  const base = '/farmhouses/' + farm.id;
+  function choose(i) {
+    if (full) setParams({ item: String(i + 1) }, { replace: true, state });
+    else select(i);
+  }
+  const move = delta => choose((index + count + delta) % (count || 1));
   const swipe = useSwipe(move);
   const strip = useRef(null);
-
   useEffect(() => {
-    if (open) strip.current?.children[index]?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [index, open]);
+    if (!full || !count) return;
+    const onKey = e => {
+      if (e.target.tagName === 'VIDEO' || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        move(e.key === 'ArrowRight' ? 1 : -1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  useEffect(() => {
+    const el = strip.current;
+    const item = el?.children[index];
+    if (item) el.scrollLeft = item.offsetLeft + (item.clientWidth - el.clientWidth) / 2;
+  }, [index, full]);
   function show(i) {
-    select(i);
-    navigate(pathname + search + '#photos', { state: { ...state, gallery: true }, preventScrollReset: true });
-  }
-  function close() {
-    if (state?.gallery) navigate(-1);
-    else navigate(pathname + search, { replace: true, state, preventScrollReset: true });
+    navigate(base + '/photos?item=' + (i + 1), { state: { fromProfile: true, guests: state?.guests } });
   }
 
-  if (!file) return <div className="ff-no-cover"><Picture /></div>;
+  if (!file) return full ? <><h1>{farm.name}</h1><p>There are no photos or videos yet.</p></> : <div className="ff-no-cover"><Picture /></div>;
+  if (full) return <>
+    <div className="ff-viewer">
+      <div className="ff-row">
+        <div><span className="ff-kicker">Photo gallery</span><h1>{farm.name}</h1></div>
+        <span>{index + 1} / {count}</span>
+      </div>
+      <div className="ff-stage" role="group" aria-label="Farmhouse photos and videos" {...(index < farm.photos.length ? swipe : {})}>
+        {index < farm.photos.length ? <Picture key={file.src} file={file} eager /> :
+          <video key={file.src} src={file.src} controls playsInline preload="metadata" aria-label={file.caption || 'Farmhouse tour'} />}
+        {count > 1 && <Arrows move={move} label="media" />}
+      </div>
+      <p aria-live="polite">{file.caption || farm.name}</p>
+      <div className="ff-thumbs" ref={strip}>
+        {media.map((item, i) => <button key={item.src} aria-pressed={i === index} onClick={() => choose(i)}
+          aria-label={'Show ' + (item.caption || 'media ' + (i + 1))}>
+          {i < farm.photos.length ? <Picture file={item} /> : <FiPlay />}
+        </button>)}
+      </div>
+    </div>
+    <div className="ff-gallery-actions">
+      <Link className="ff-text" to={base}>Details and facilities</Link>
+      <Link className="ff-button" to={base + '/enquire'} state={{ guests: state?.guests }}>Enquire</Link>
+    </div>
+  </>;
   const preview = (item, i) => i < farm.photos.length
     ? <Picture key={item.src} file={item} eager={i === 0} />
     : <span className="ff-video-tile"><FiPlay />{item.caption || 'Play video'}</span>;
@@ -95,29 +132,5 @@ export default function Gallery({ farm }) {
       <span className="ff-index">{index + 1} / {count}</span>
     </div>
     <button className="ff-show" onClick={() => show(index)}><FiGrid />{farm.videos.length ? 'Photos and videos' : 'Show all photos'}</button>
-    {open && <Dialog label="Full gallery" className="ff-lightbox" onClose={close}>
-      <div className="ff-viewer" onKeyDown={e => {
-        if (e.target.tagName === 'VIDEO') return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          move(e.key === 'ArrowRight' ? 1 : -1);
-        }
-      }}>
-        <div className="ff-row"><button aria-label="Close gallery" className="ff-circle" onClick={close}><FiX /></button>
-          <strong>{farm.name}</strong><span>{index + 1} / {count}</span></div>
-        <div className="ff-stage" {...(index < farm.photos.length ? swipe : {})}>
-          {index < farm.photos.length ? <Picture key={file.src} file={file} eager /> :
-            <video key={file.src} src={file.src} controls playsInline preload="metadata" aria-label={file.caption || 'Farmhouse tour'} />}
-          {count > 1 && <Arrows move={move} label="media" />}
-        </div>
-        <p aria-live="polite">{file.caption || farm.name}</p>
-        <div className="ff-thumbs" ref={strip}>
-          {media.map((item, i) => <button key={item.src} aria-pressed={i === index} onClick={() => select(i)}
-            aria-label={'Show ' + (item.caption || 'media ' + (i + 1))}>
-            {i < farm.photos.length ? <Picture file={item} /> : <FiPlay />}
-          </button>)}
-        </div>
-      </div>
-    </Dialog>}
   </section>;
 }
