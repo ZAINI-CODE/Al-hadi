@@ -1,3 +1,4 @@
+import { publicArea } from './publicFarms.js';
 import { TIME_SLOTS, rateFor } from './constants.js';
 
 const clock = new Intl.DateTimeFormat('en-GB', {
@@ -36,7 +37,8 @@ export function canRequest(date, slot, now) {
 }
 
 export function enquiryText(farm, date, slot, guests) {
-  const venue = farm.name + (farm.area ? ' (' + farm.area + ')' : '');
+  const area = publicArea(farm.area);
+  const venue = farm.name + (area ? ' (' + area + ')' : '');
   const day = formatVisit(date);
   const group = Number(guests) > 0 ? ' for ' + guests + (Number(guests) === 1 ? ' guest' : ' guests') : '';
   if (farm.example) return 'Hi! I saw the example ' + venue + '. Is a similar farmhouse available on ' + day + group + '?';
