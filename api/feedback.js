@@ -1,5 +1,5 @@
 import { isAuthenticated } from './_lib/auth.js';
-import { getSettings, redis } from './_lib/kv.js';
+import { getSettings, redis, beforeCutover } from './_lib/kv.js';
 import { feedbackKeys, feedbackRecord } from './_lib/feedback.js';
 
 const INDEX = 'ff:feedback:recent';
@@ -7,6 +7,11 @@ const key = id => 'ff:message:' + id;
 const lifetime = 180 * 86400;
 
 export default async function handler(req, res) {
+  if (req.method === 'GET') return legacy(req, res);
+  return beforeCutover(() => legacy(req, res));
+}
+
+async function legacy(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const fail = (status, error) => res.status(status).json({ error });
   if (req.method === 'POST') {
