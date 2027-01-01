@@ -1,6 +1,4 @@
-export function startingRate(farm) {
-  return Math.min(...Object.values(farm.pricing).filter(value => Number(value) > 0));
-}
+import { startingRate } from './directory';
 
 export function money(rate) {
   return Number(rate) > 0 && Number.isFinite(Number(rate))
@@ -12,10 +10,13 @@ const periods = {
   event: 'Per event', day: 'Per day', night: 'Per night'
 };
 
-export function rateLabel(farm) {
+export function Price({ farm }) {
   const rate = startingRate(farm);
   const period = Object.keys(periods).find(key => Number(farm.pricing[key]) === rate);
-  return ['event', 'day', 'night'].includes(period) ? 'From · ' + periods[period].toLowerCase() : 'From';
+  return <span className="ff-price">
+    <strong>{Number.isFinite(rate) && 'From '}{money(rate)}</strong>
+    {['event', 'day', 'night'].includes(period) && ' ' + periods[period].toLowerCase()}
+  </span>;
 }
 
 export default function Pricing({ farm }) {
