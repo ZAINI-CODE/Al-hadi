@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiSave, FiX, FiAlertCircle } from 'react-icons/fi';
 import { useData } from '../context/DataContext';
-import { TIME_SLOTS, EVENT_TYPES, CUSTOM_SLOT_KEY } from '../services/constants';
+import { rateFor, slotTimingLabel, TIME_SLOTS, EVENT_TYPES, CUSTOM_SLOT_KEY } from '../services/constants';
 import { formatMoney, todayStr } from '../utils/format';
 import PremiumDatePicker from './PremiumDatePicker';
 
@@ -53,7 +53,14 @@ export default function BookingForm({ existingBooking }) {
 
   const update = (field) => (e) => {
     const value = e.target.value;
-    setForm((f) => ({ ...f, [field]: value }));
+    setForm(f => {
+      const next = { ...f, [field]: value };
+      if (!isEditing && (field === 'slot' || field === 'farmId')) {
+        const suggested = entry => rateFor(settings.farms.find(v => v.id === entry.farmId)?.pricing, entry.slot);
+        if (!f.total || Number(f.total) === suggested(f)) next.total = suggested(next) ?? '';
+      }
+      return next;
+    });
     if (['farmId', 'date', 'slot'].includes(field)) setConflictError('');
   };
 
@@ -160,7 +167,8 @@ export default function BookingForm({ existingBooking }) {
             <option value={CUSTOM_SLOT_KEY}>Custom timing</option>
           </select>
           {form.slot && !isCustomSlot && (
-            <div className="text-[11px] text-emerald-400 mt-1.5">{TIME_SLOTS[form.slot].timing}</div>
+            <div className="text-[11px] text-emerald-400 mt-1.5">{existingBooking?.slot === form.slot && form.date === existingBooking.date && form.farmId === existingBooking.farmId
+              ? slotTimingLabel(existingBooking) : TIME_SLOTS[form.slot].timing}</div>
           )}
         </Field>
 
@@ -191,7 +199,7 @@ export default function BookingForm({ existingBooking }) {
       <SectionLabel>Payment</SectionLabel>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <Field label="Total Amount (PKR)" required>
-          <input type="number" min="0" value={form.total} onChange={update('total')} placeholder="e.g. 80000" className={inputClass} required />
+          <input type="number" min="0" value={form.total} onChange={update('total')} placeholder="Enter the agreed total" className={inputClass} required />
         </Field>
         <Field label="Advance Paid (PKR)">
           <input type="number" min="0" value={form.advance} onChange={update('advance')} placeholder="e.g. 30000" className={inputClass} />
