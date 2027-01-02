@@ -6,9 +6,7 @@ import { publicFarms } from '../services/publicFarms';
 import { useData } from '../context/DataContext';
 import Footer from '../pages/public/Footer';
 
-const pages = { '/': 'Explore farmhouses', '/saved': 'Saved farmhouses', '/help': 'Help centre',
-  '/about': 'About us', '/safety': 'Guest safety', '/menu': 'Menu and themes',
-  '/search': 'Search and filters', '/saved/search': 'Search saved places', '/contact': 'Contact support', '/booking-guide': 'How to book', '/changes': 'Changes and cancellations', '/privacy': 'Privacy' };
+import { pages } from '../services/publicContent';
 const themes = { garden: 'Garden', clay: 'Terracotta', night: 'Midnight' };
 
 export function Enquiry({ message, children }) {
@@ -39,7 +37,7 @@ function Navigation({ mobile }) {
     <NavLink to="/" end><FiCompass />Explore</NavLink>
     <NavLink to="/saved"><FiHeart />Saved</NavLink>
     <NavLink to="/help"><FiHelpCircle />{mobile ? 'Help' : 'Help centre'}</NavLink>
-    {mobile && <NavLink to="/contact"><FiMessageCircle />Contact</NavLink>}
+    {mobile && <NavLink to="/assistant"><FiMessageCircle />Ask us</NavLink>}
   </nav>;
 }
 
@@ -60,6 +58,7 @@ export function Menu() {
       : <Link className="ff-back" to="/"><FiArrowLeft />All farmhouses</Link>}
     <h1>Menu</h1>
     <nav className="ff-menu-links" aria-label="Browse and plan">
+      <Link to="/assistant">Farmhouse assistant</Link>
       <Link to="/">Explore farmhouses</Link><Link to="/saved">Saved places</Link>
       <Link to="/booking-guide">How to book</Link><Link to="/help">Help centre</Link>
       <Link to="/contact">Contact support</Link><Link to="/about">About us</Link>
@@ -98,11 +97,12 @@ export default function PublicLayout() {
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, []);
+  const [chat, setChat] = useState({ turns: [], language: 'auto' });
   const farms = publicFarms(settings.farms);
   const [, section, id, view] = pathname.split('/');
   const farm = section === 'farmhouses' && farms.find(f => f.id === id);
   const purpose = { photos: 'Gallery', enquire: 'Plan your visit', share: 'Share farmhouse' }[view];
-  const title = farm ? [purpose, farm.name].filter(Boolean).join(' · ') : pages[pathname] || 'Page unavailable';
+  const title = farm ? [purpose, farm.name].filter(Boolean).join(' · ') : pages[pathname]?.[0] || 'Page unavailable';
   // Footer links may revisit the current page. Keep the viewport stable within a gallery.
   const scrollKey = view === 'photos' ? pathname : key;
   useLayoutEffect(() => {
@@ -121,7 +121,7 @@ export default function PublicLayout() {
         <Brand logo={settings.logo} />
         <Navigation />
         <div className="ff-actions">
-          <Link to="/contact" className="ff-contact"><FiMessageCircle />Contact us</Link>
+          <Link to={farm ? '/assistant?farm=' + farm.id : '/assistant'} aria-label="Ask the farmhouse assistant" className="ff-contact"><FiMessageCircle />Ask us</Link>
           <Link className="ff-circle" to="/menu" state={{ fromPage: true }} aria-label="Menu and colour themes"><FiMenu /></Link>
         </div>
       </div>
@@ -130,7 +130,7 @@ export default function PublicLayout() {
       {directory && directoryState === 'loading' ? <div className="ff-loading" role="status"><img src="/mark.svg" alt="" />Loading farmhouses…</div>
         : directory && directoryState === 'error' ? <div className="ff-empty" role="alert"><h2>Couldn’t load the directory</h2>
           <button className="ff-button" onClick={() => refreshSettings(isAuthenticated === true)}>Try again</button> <Link to="/help">Get help</Link></div>
-        : <Outlet context={{ farms, saved, toggle, theme, setTheme }} />}
+        : <Outlet context={{ farms, saved, toggle, theme, setTheme, chat, setChat, version: settings.directoryVersion || settings.revision }} />}
     </main>
     <Footer settings={settings}><Brand logo={settings.logo} /></Footer>
     {(!farm || view) && <Navigation mobile />}
