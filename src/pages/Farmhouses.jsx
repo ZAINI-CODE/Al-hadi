@@ -123,6 +123,7 @@ export default function Farmhouses() {
         <label>Public description<textarea rows="3" maxLength="900" value={draft.description} onChange={e => patch({ description: e.target.value })} /></label>
         <div className="staff-row">
           <label>Guest capacity<input type="number" min="1" max="100000" value={draft.capacity} onChange={e => patch({ capacity: e.target.value })} /></label>
+          <label>Rooms (optional)<input type="number" min="0" max="10000" value={draft.rooms ?? ''} onChange={e => patch({ rooms: e.target.value })} /></label>
           {draft.pricing.evening !== undefined ? <label>Morning and evening per slot (PKR)
             <input type="number" min="1" max={99999999 - NIGHT_EXTRA} required inputMode="numeric"
               value={draft.pricing.morning} onChange={e => {
