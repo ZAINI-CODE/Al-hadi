@@ -24,6 +24,22 @@ The Lahore launch included **21 Bedian Road venues and 5 Barki Road venues**. Th
 - Gallery, enquiry, share, menu and search each open as a page. The shared footer links to [How to book](https://fun-farmhouses.vercel.app/booking-guide), [About us](https://fun-farmhouses.vercel.app/about) and [Guest safety](https://fun-farmhouses.vercel.app/safety).
 - Send a private rating and comment about that farmhouse. Messages are visible to the admin for up to 180 days and can be deleted earlier.
 
+## Guest assistant
+
+Open [Ask us](https://fun-farmhouses.vercel.app/assistant) from a listing to ask about that farmhouse. Try “Barki mein 70k tak pool wala farm”, then “Compare the first two” or “یہاں کتنے کمرے ہیں؟”. Staff can add room counts in the farmhouse editor. Leave an unknown count blank. The assistant shows up to three matches and carries the guest count into the existing enquiry calendar. Only the team can confirm a booking.
+
+Each question runs a fresh listed-only PostgreSQL query. The server uses the same guest projection as the directory, with no access through the model to private records, exact street addresses or write operations. Filters check published prices, capacity, rooms and facilities. A small lexical retrieval index reuses unchanged public documents and drops removed ones on the next query. Links, images and slot rates come from the site. Question history stays in the public layout for up to eight exchanges. Only the current question, selected public names and short source excerpts can reach inference.
+
+Add new guest guides in [publicContent.js](src/services/publicContent.js). The router, help page and assistant use this registry. Register any other new guest route there with a safe public summary. Deploy content changes with the site. Listing edits are picked up on the next question without a rebuild or training. Do not put private directions or guest data in public descriptions, captions or media.
+
+### Inference and cost controls
+
+- With no credentials, multilingual rules and retrieved public information serve the same cards and links. The model can suggest one of ten predefined actions. Its text is never rendered as a factual answer. Unsupported wording may need a simpler question or the support team.
+- For local use install [Ollama](https://ollama.com/download), run `npm ci`, then `node scripts/ollama.mjs`. In another terminal run `node scripts/guest-dev.mjs` and open http://127.0.0.1:5180/assistant. Use `--light` on both commands for Qwen3 1.7B. The default is Qwen3 4B Instruct 2507 Q4_K_M. On low-memory machines run `ollama ps` and `ollama stop MODEL_NAME` before changing models. The preview uses the public site's read-only catalogue, requires internet for listings and never forwards chat to production. Use the regular development setup below for staff workflows.
+- For hosted inference add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as server-only Vercel Production secrets on an account that stays on [Workers Free](https://developers.cloudflare.com/workers-ai/platform/pricing/). Grant only Workers AI inference access, leave `AI_PROVIDER` unset and redeploy. The selected model is [Gemma 4](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/). Never prefix credentials with `VITE_`. Set `AI_PROVIDER=off` to disable inference. No paid upgrade or custom endpoint is provisioned by the app.
+- The API accepts 420 characters per question, with 12 requests per client per minute. A separate Redis counter caps hosted attempts at 70 daily across all visitors. The app limit is independent of Cloudflare's account-wide allowance. A failed quota check, invalid output or 3.5-second hosted timeout uses local rules immediately. Missing rate-limit storage or PostgreSQL fails closed with a support link.
+- For the private dataset, free GPU experiment, evaluation criteria and future adapter integration, see [training notes](training/README.md). The running app has no dependency on Kaggle.
+
 ## Six-hour slots
 
 | Slot | Lahore time | Initial rate |
