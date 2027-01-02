@@ -7,7 +7,7 @@ import { networks, socialProfiles, supportEmail } from '../../services/socials';
 const icons = { instagram: FaInstagram, facebook: FaFacebookF, x: FaXTwitter };
 const groups = [
   ['Explore', [['All farmhouses', '/'], ['Bedian Road', '/?q=Bedian+Road'], ['Barki Road', '/?q=Barki+Road'], ['Saved places', '/saved']]],
-  ['Guest support', [['Help centre', '/help'], ['How to book', '/booking-guide'], ['Booking changes', '/changes'], ['Contact us', '/contact']]]
+  ['Guest support', [['Farmhouse assistant', '/assistant'], ['Help centre', '/help'], ['How to book', '/booking-guide'], ['Booking changes', '/changes'], ['Contact us', '/contact']]]
 ];
 
 export default function Footer({ settings, children }) {
