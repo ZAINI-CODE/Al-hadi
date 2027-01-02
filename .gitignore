@@ -18,3 +18,13 @@ bookings-backup-*.json
 .envrc
 *-confirmation.pdf
 npm-debug.log*
+
+# Local pilot data and training exports
+sources/
+pilot/
+runs/
+artifacts/
+.ipynb_checkpoints/
+__pycache__/
+*.safetensors
+*.gguf
