@@ -16,7 +16,7 @@ const publicMedia = ({ src, caption }) => ({ src, caption });
 export function publicFarms(farms) {
   return farms.filter(f => f.listed).map(f => ({
     id: f.id, name: f.name, area: publicArea(f.area), listed: true, example: f.example,
-    description: f.description, facilities: f.facilities, capacity: f.capacity, pricing: f.pricing,
+    description: f.description, facilities: f.facilities, capacity: f.capacity, ...(Number.isInteger(f.rooms) ? { rooms: f.rooms } : {}), pricing: f.pricing,
     photos: f.photos.map(publicMedia), videos: f.videos.map(publicMedia)
   }));
 }
