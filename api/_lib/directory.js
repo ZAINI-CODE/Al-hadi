@@ -1,9 +1,10 @@
 // Read all parts of the directory from one consistent statement snapshot.
-export async function readDirectory(sql) {
+export async function readDirectory(sql, listedOnly = false) {
   const [row] = await sql`
-    SELECT s.details, s.revision, COALESCE((
+    SELECT CASE WHEN ${listedOnly} THEN '{}'::jsonb ELSE s.details END AS details, s.revision, COALESCE((
       SELECT jsonb_agg(to_jsonb(v) - 'position' || jsonb_build_object(
         'capacity', COALESCE(to_jsonb(v.capacity), '""'::jsonb),
+        'rooms', s.details->'roomCounts'->v.id,
         'facilities', COALESCE((
           SELECT jsonb_agg(label ORDER BY position)
           FROM farmhouse.facilities WHERE venue_id = v.id
@@ -20,14 +21,20 @@ export async function readDirectory(sql) {
           FROM farmhouse.media WHERE venue_id = v.id
         ) media_items
       ) m ON true
+      WHERE (NOT ${listedOnly} OR v.listed)
     ), '[]'::jsonb) AS farms FROM farmhouse.settings s WHERE singleton`;
   if (!row) throw new Error('Missing directory. Check the database migration.');
+  delete row.details.roomCounts;
+  for (const farm of row.farms) if (farm.rooms == null) delete farm.rooms;
   return { ...row.details, revision: row.revision, farms: row.farms };
 }
 
 // Always called inside a transaction. Only changed listings need child row updates.
 export async function writeDirectory(tx, next, previous = null) {
   const { farms, revision, ...details } = next;
+  // Keep this optional extension in the transaction's existing JSONB settings.
+  const rooms = farms.filter(f => f.rooms != null && f.rooms !== '');
+  if (rooms.length) details.roomCounts = Object.fromEntries(rooms.map(f => [f.id, f.rooms]));
   if (previous === null) {
     await tx`INSERT INTO farmhouse.settings(revision,details) VALUES (${revision},${tx.json(details)})`;
   } else {
