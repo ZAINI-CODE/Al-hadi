@@ -91,11 +91,12 @@ function Profile({ farm }) {
     <Gallery farm={farm} />
     <div className="ff-profile">
       <div>
-        <Location capacity={farm.capacity} />
+        <Location rooms={farm.rooms} capacity={farm.capacity} />
         {farm.description && <p className="ff-description">{farm.description}</p>}
         <section className="ff-details-block"><h2>What this farmhouse offers</h2><Facilities farm={farm} /></section>
         <div className="ff-inline-links">
           <button onClick={() => document.getElementById('feedback')?.scrollIntoView()}>Leave feedback</button><Link to="/booking-guide">How to book</Link>
+          <Link to={'/assistant?farm=' + farm.id}>Ask about this farmhouse</Link>
           <Link to={'/contact?farm=' + farm.id}>Get support</Link>
         </div>
       </div>
