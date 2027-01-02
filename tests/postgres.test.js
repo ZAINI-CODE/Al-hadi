@@ -88,12 +88,17 @@ test('verify migration, isolation, stale edits, payment records and concurrency'
   next.revision = 'second';
   next.socials = { instagram: 'https://www.instagram.com/example' };
   next.farms[0].facilities.push('🏏 Cricket pitch');
+  next.farms[0].rooms = 4;
   next.farms[0].photos.reverse();
   next.farms[1].listed = false;
   next.farms[2].capacity = '';
   assert.equal(await sql.begin(tx => writeDirectory(tx, next, current)), true);
   assert.equal(await sql.begin(tx => writeDirectory(tx, settings, current)), false);
   assert.deepEqual(await readDirectory(sql), next);
+  const listedDirectory = await readDirectory(sql, true);
+  assert.equal(listedDirectory.farms.length, 2);
+  assert.equal(listedDirectory.farms[0].rooms, 4);
+  assert.equal(listedDirectory.defaultNote, undefined);
   assert.equal(guestDirectory(await readDirectory(sql)).farms.length, 2);
   assert.deepEqual(guestDirectory(await readDirectory(sql)).socials, next.socials);
   const reserve = () => sql.begin(tx => saveBooking(tx, { ...payload, farmId: 'palm-house' }, false));
