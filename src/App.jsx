@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { publicPageView } from './services/analytics';
 import { DataProvider } from './context/DataContext';
+import { supportPages } from './services/publicContent';
 
 // Layouts load eagerly — they're tiny and every route needs one of them.
 import PublicLayout, { Menu } from './layouts/PublicLayout';
@@ -14,6 +15,7 @@ import NotFound from './pages/NotFound';
 const SearchPage = lazy(() => import('./pages/public/Search').then(m => ({ default: m.SearchPage })));
 const Home = lazy(() => import('./pages/public/Home'));
 const Farmhouse = lazy(() => import('./pages/public/Farmhouse'));
+const Assistant = lazy(() => import('./pages/public/Assistant'));
 const Support = lazy(() => import('./pages/public/Support'));
 const Farmhouses = lazy(() => import('./pages/Farmhouses'));
 const Feedback = lazy(() => import('./pages/Feedback'));
@@ -45,7 +47,8 @@ export default function App() {
               <Route path="/menu" element={<Menu />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/saved/search" element={<SearchPage savedOnly />} />
-              {['help', 'contact', 'booking-guide', 'changes', 'privacy', 'safety', 'about'].map(page =>
+              <Route path="/assistant" element={<Assistant />} />
+              {supportPages.map(page =>
                 <Route key={page} path={'/' + page} element={<Support page={page} />} />)}
               <Route path="/farmhouses/:id" element={<Farmhouse />} />
               {['photos', 'enquire', 'share'].map(view =>
