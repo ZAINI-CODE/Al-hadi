@@ -77,6 +77,8 @@ export function validateDirectory(input, existing) {
     const id = previous?.id || randomUUID();
     if (ids.has(id)) fail('Duplicate farmhouse.');
     ids.add(id);
+    const rooms = farm.rooms == null || farm.rooms === '' ? null : Number(farm.rooms);
+    if (rooms !== null && (!Number.isInteger(rooms) || rooms < 0 || rooms > 10000)) fail('Check the room count.');
     const capacity = farm.capacity === '' ? '' : Number(farm.capacity);
     if (capacity !== '' && (!Number.isInteger(capacity) || capacity < 1 || capacity > 100000)) fail('Check guest capacity.');
     if (!Array.isArray(farm.facilities) || farm.facilities.length > 48) fail('Check the facilities.');
@@ -99,7 +101,7 @@ export function validateDirectory(input, existing) {
       fail('Remove all illustrated example media before marking this listing as real.');
     }
     return {
-      id, name: text(farm.name, 80, true), area: text(farm.area, 240), capacity,
+      id, name: text(farm.name, 80, true), area: text(farm.area, 240), capacity, ...(rooms === null ? {} : { rooms }),
       description: text(farm.description, 900), pricing, photos, videos, example, listed: farm.listed === true,
       facilities: [...new Set(farm.facilities.map(name => text(name, 55, true)))]
     };
